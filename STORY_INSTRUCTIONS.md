@@ -28,6 +28,7 @@ Work one specification slice per run. The slices match specification: architectu
 - Do not add behavior that the requirements do not state.
 - Do not edit `spec/`, `analysis/`, `.cursor/docs/`, or `source/`.
 - Do not write the C# port.
+- Do not set or clear `in-progress` or `done`. The implement skill owns those statuses. Superseding an in-progress story is allowed: set the old id to `superseded`, point it at the replacement, and leave the replacement `ready`.
 - If a confirmed requirement is too vague to accept, do not story it. Name that requirement id in the handoff so the parent can send it back to `/spec`.
 - A meaning change supersedes the old story id and allocates a new one. Leave the superseded record in place. Point it at the replacement id.
 
@@ -60,7 +61,7 @@ Each story uses this shape:
 ```
 
 - **Title** names the implementation work.
-- **Status** is `ready`, `done`, or `superseded`.
+- **Status** is `ready`, `in-progress`, `done`, or `superseded`. The story agent sets `ready` or `superseded`. The implement skill sets `in-progress` when work starts and `done` when the story is accepted. The story agent does not set or clear `in-progress`.
 - **Requirements** lists the confirmed requirement ids this story satisfies.
 - **Depends on** names other story ids that must land first, including stories from earlier slices. Use `none` when there is no predecessor.
 - **Outcome** states what exists when the story is done. It may name a module, test, or data structure.

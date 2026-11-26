@@ -14,6 +14,10 @@ Reproduce observable game behavior. Do not emulate the console, and do not trans
 - `ANALYSIS_INSTRUCTIONS.md` — the analysis procedure. Read it before analyzing.
 - `SPEC_INSTRUCTIONS.md` — the specification procedure. Read it before specifying.
 - `STORY_INSTRUCTIONS.md` — the story procedure. Read it before writing stories.
+- `src/<game>/` — behavioral C# for this game. The implement skill creates it with the first story. The name comes from the story, not the repository folder.
+- `tests/<game>.Tests/` — acceptance tests and regressions for this game.
+- `src/Atari2600/` — shared observable platform behavior. Created when a story extracts it. It must stay independent of this game, the same rule as `.cursor/docs/`.
+- `tests/Atari2600.Tests/` — tests of `Atari2600`. Each test cites the platform document it locks.
 
 When game behavior depends on platform behavior, link to the platform document. Do not copy it into `analysis/`.
 
@@ -25,5 +29,5 @@ Analysis and platform documents remain the evidence. The specification does not 
 - **Specify** — use the `spec` subagent (`/spec`) to turn one analysis slice into requirements. It writes gaps to `spec/questions-for-analysis.md` and does not edit `analysis/` or `.cursor/docs/`.
 - **Story** — use the `story` subagent (`/story`) to turn one specification slice into implementable stories. It writes `stories/` and does not edit `spec/`, `analysis/`, or `.cursor/docs/`.
 - **Discovery** — the parent agent follows `.cursor/skills/discovery/SKILL.md` (`/discovery`). It sequences analyze, spec, and story one slice at a time. It does not write those artifacts itself.
-- **Implement** — not defined yet.
+- **Implement** — the parent agent follows `.cursor/skills/implement/SKILL.md` (`/implement`). It takes one ready story and delegates one specialist per turn: `code`, `test`, `review`, or back to `analyze`, `spec`, or `story` when a finding belongs there. A 6502 or hardware misunderstanding returns to `analyze` before any code change. After review accepts, the parent runs `dotnet format`, `dotnet build`, and `dotnet test`, checks the knowledge docs, marks the story done, and reports. Game code and tests live in the game library and its test project. Shared platform code and tests live in `src/Atari2600` and `tests/Atari2600.Tests`, created only when a story extracts that behavior. The parent does not implement, test, or review.
 - **Verify** — not defined yet. It will check requirement ids.
