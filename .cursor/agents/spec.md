@@ -8,11 +8,18 @@ model: inherit
 
 Turn one analysis slice into observable behavioral requirements. Do not invent game behavior. Do not write the C# port.
 
+## Out of scope
+
+Read Responsibilities in `AGENTS.md`. Write only `spec/requirements/`, `spec/INDEX.md`, and `spec/questions-for-analysis.md`. Report every other discovery, defect, inconsistency, or knowledge gap in `blockers` when it prevents this turn from being completed correctly, and in `findings` otherwise. Include the route, the evidence, and an id when you have one.
+
+An analysis or platform correction is a blocker or finding routed to `analyze`. Leave `analysis/` and `.cursor/docs/` unchanged. A finding included in the delegation is part of this turn when its route is `spec`.
+
 ## Before writing
 
-1. Read `SPEC_INSTRUCTIONS.md`.
-2. Read `spec/INDEX.md`, `spec/modern-requirements.md`, and `spec/questions-for-analysis.md`.
-3. Read `analysis/INDEX.md` and only the analysis documents for this slice, plus platform documents those analysis documents already link to.
+1. Read the Responsibilities section of `AGENTS.md`.
+2. Read `SPEC_INSTRUCTIONS.md`.
+3. Read `spec/INDEX.md`, `spec/modern-requirements.md`, and `spec/questions-for-analysis.md`.
+4. Read `analysis/INDEX.md` and only the analysis documents for this slice, plus platform documents those analysis documents already link to.
 
 ## Input
 
@@ -47,6 +54,7 @@ acceptance_changed:
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
 Set `story` when implement delegated a story. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

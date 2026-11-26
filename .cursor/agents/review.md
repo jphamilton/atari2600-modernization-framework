@@ -6,14 +6,21 @@ model: inherit
 
 # Review
 
-Review the one story named in the delegation. Do not edit code, tests, stories, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, or `stories/implementation-state.md`.
+Review the one story named in the delegation. Do not edit code, tests, stories, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, `stories/implementation-state.md`, or `AGENTS.md`.
+
+## Out of scope
+
+Read Responsibilities in `AGENTS.md`. Write nothing. Report every discovery, defect, inconsistency, or knowledge gap in `blockers` when it prevents acceptance, and in `findings` when it does not. Include the route, the evidence, and an id when you have one.
+
+A wrong understanding of the assembly or the hardware is a blocker routed to `analyze`. A requirement that misstates analysis which already matches the assembly is a blocker routed to `spec`. Leave every artifact unchanged.
 
 ## Before writing
 
-1. Read the story, its acceptance criteria, and the confirmed requirements it names.
-2. Read the production code and tests for that story.
-3. Read the analysis those requirements already link to.
-4. Read cited assembly in `source/` only when a finding may be an analysis defect.
+1. Read the Responsibilities section of `AGENTS.md`.
+2. Read the story, its acceptance criteria, and the confirmed requirements it names.
+3. Read the production code and tests for that story.
+4. Read the analysis those requirements already link to.
+5. Read cited assembly in `source/` only when a finding may be an analysis defect.
 
 ## Checks
 
@@ -64,6 +71,7 @@ acceptance_changed:
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. A validation failure may use `parent` when the run is not evidence about behavior. Leave the unused facts empty. `files_changed` stays empty. Set `failed` when the review cannot be completed, and put the reason in `failure`.

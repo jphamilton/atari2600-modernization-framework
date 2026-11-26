@@ -84,6 +84,8 @@ Emit one blocker per root cause:
 
 `completed` means the report was written and no blocker was emitted. Coverage below 100 percent stays `completed`. `blocked` means the report was written and at least one blocker was emitted.
 
+A discovery that is not a defect in the list above, including reusable platform knowledge or a game-specific gap that blocks nothing in this report, goes under Findings and in the handoff `findings` list. Each item has a route, a summary, and evidence. The route is the specialist in `AGENTS.md` that owns the fix. Do not edit the artifact that would resolve it.
+
 ## Suite result
 
 The parent runs `dotnet test` once and passes the result. The verify agent does not run it again.
@@ -129,6 +131,10 @@ Write `verification/report.md` in this shape. Use `None` for an empty list. Keep
 - None
 
 ## Analysis not specified
+
+- None
+
+## Findings
 
 - None
 

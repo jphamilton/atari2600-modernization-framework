@@ -5,7 +5,9 @@ description: Sequence Atari 2600 port implementation one story at a time by dele
 
 # Implement
 
-Orchestrate one story. Do not write the C# port, tests, or a review in this chat. Delegate one specialist, record the next step, and stop.
+Orchestrate one story. Do not write the C# port, tests, a review, analysis, platform documents, requirements, or story content in this chat. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation.
+
+Delegate one specialist, record the next step, and stop.
 
 ## Before delegating
 
@@ -38,6 +40,10 @@ When starting a story, set its status to `in-progress` in the story body and in 
 - Routed through analyze: no
 - Analyze note:
 - Validation failure:
+- Pending findings: none
+- Dispatched finding: none
+- Holding finding: none
+- Return to:
 ```
 
 The parent owns this file and those status fields, including the change to `needs-reassessment`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting. A missing `Validation failure` is empty.
@@ -64,7 +70,7 @@ The story agent clears `needs-reassessment` by superseding the story. `requireme
 
 Delegate once. After the specialist returns, set `Next step` from the rules below, report the handoff, and stop. Do not start the next specialist.
 
-Pass the story id, the requirement ids it names, the finding text when a review routed here, and the files that specialist may read. When `Validation failure` is set, pass it with the `review` delegation and do not classify it. When delegating `story` for `needs-reassessment`, pass every story id with that status.
+Pass the story id, the requirement ids it names, the finding text when a review routed here, the files that specialist may read, and any out-of-scope findings defined below whose route is that specialist. When `Validation failure` is set, pass it with the `review` delegation and do not classify it. When delegating `story` for `needs-reassessment`, pass every story id with that status.
 
 When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate.
 
@@ -91,15 +97,41 @@ acceptance_changed:
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. A `review` blocker may also use `parent` for an environment or tooling failure. No other agent uses `parent`. `id` and `evidence` are optional. `question` is set only for `needs-user`. `failure` is set only for `failed`.
 
-`analyze` sets `behavior_changed` to `yes` only when it wrote `analysis/` or `.cursor/docs/`. `spec` sets `requirements_changed` to `yes` when requirement ids were added or superseded. An open question is a blocker whose route is `analyze`. `story` sets `acceptance_changed` to `yes` when story ids were added or superseded or acceptance criteria changed, and sets `superseded_by` to the active story's replacement when that story was superseded. The parent re-reads both indexes after `story` and does not trust `superseded_by` alone when more than one story was reassessed. `review` accepts with `completed` and no blockers. Each finding is a blocker and keeps its evidence.
+`findings` lists discoveries that do not prevent this handoff from completing. Each item has `route`, `summary`, `evidence`, and optional `id`. A missing `findings` key means there are none. A `completed` handoff may include findings. A `completed` handoff with blockers is still `blocked`.
+
+`analyze` sets `behavior_changed` to `yes` only when it wrote `analysis/` or `.cursor/docs/`. `spec` sets `requirements_changed` to `yes` when requirement ids were added or superseded. An open question is a blocker whose route is `analyze`. `story` sets `acceptance_changed` to `yes` when story ids were added or superseded or acceptance criteria changed, and sets `superseded_by` to the active story's replacement when that story was superseded. The parent re-reads both indexes after `story` and does not trust `superseded_by` alone when more than one story was reassessed. `review` accepts with `completed` and no blockers. Each review defect is a blocker and keeps its evidence.
 
 `code`, `test`, and `review` set `story`. `analyze`, `spec`, and `story` set `slice`, and set `story` when this skill delegated a story.
 
 The parent chooses the next step from `status` and the blocker routes. The specialist does not name it.
+
+## Out-of-scope findings
+
+Follow Responsibilities in `AGENTS.md`. This section is the implement record. A missing `Pending findings`, `Dispatched finding`, or `Holding finding` line means `none`. A missing `Return to` line means empty.
+
+A pending finding is one bullet, with no `|` inside `summary` or `evidence`:
+
+`- route: analyze | id: | summary: ... | evidence: ...`
+
+`Pending findings: none` means the list is empty.
+
+When `Holding finding` is not `none`, stop and report it before delegating. Dispatch it only when the user explicitly says to dispatch that finding: clear `Holding finding` and set `Next step` to its route. Drop it only when the user explicitly says to drop that finding: clear `Holding finding` and remove the matching pending bullet.
+
+Before delegating a specialist, pass every pending bullet whose route is that specialist. When `Dispatched finding` is `none`, set it to those bullets. When it is already set, pass it and leave it in place. Leave the pending bullets in place until that specialist returns `completed`.
+
+After reading the envelope, before the happy path:
+
+1. When `Dispatched finding` is not `none` and `status` is `completed`, remove each pending bullet with the same route and summary. Set `Dispatched finding` to `none`.
+2. When `Dispatched finding` is not `none` and `status` is not `completed`, set `Dispatched finding` to `none`. When a blocker has the same route and summary as a pending bullet, remove that bullet. Leave every other pending bullet in place.
+3. Append every handoff finding to `Pending findings`. Skip a finding whose route and summary match a pending bullet. Do not store blockers. Do not store route `parent`.
+4. When a finding appended in step 3 has the same route and summary as a bullet removed in step 1, set `Holding finding` to that bullet.
+
+Findings do not change the blocker route or the happy path. Apply Routing, then apply the finish redirect at the end of that section. Discovery uses the holding check, the delegation pass, and steps 1–4. It does not use this finish redirect.
 
 ## Routing
 
@@ -110,7 +142,7 @@ When the agent is `spec` and `status` is `completed` or `blocked`, run the Impac
 - `needs-user` or `failed`: leave `Next step` unchanged. Stop and report `question` or `failure`.
 - `blocked`: do not take the happy path. When the blocked agent is `review`, clear `Validation failure`. When any blocker route is `parent`, set `Next step` to `validate` and stop. Do not delegate. Do not push `Resume`. Report the summary. Only `review` may use route `parent`. When no blocker route is `parent`, choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. Pass every blocker with that route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
 - When `code` or `test` is blocked, prepend that agent to `Resume` unless it is already the head. Then set `Next step` to the route.
-- Do not prepend `review`. A validation classification does not push `review` onto `Resume`. Review findings return toward review through the rules below. Leave `Resume` unchanged. After `code` or `test` completes, the happy path returns through `review` and `validate`, and `Resume` is empty entering that review.
+- Do not prepend `review`. A validation classification does not push `review` onto `Resume`. Review defects return toward review through the rules below. Leave `Resume` unchanged. After `code` or `test` completes, the happy path returns through `review` and `validate`, and `Resume` is empty entering that review.
 
 Pop the head of `Resume` when the step you would take is that name.
 
@@ -129,11 +161,13 @@ After a completed `story` handoff, re-read `spec/INDEX.md` and `stories/INDEX.md
 - Do not mark a `superseded` story `done`.
 - When the next step is `code`, select the story the state file will name. If the active story is still `in-progress`, every requirement it cites is `confirmed`, and its dependencies are satisfied, keep it. Otherwise take the lowest `ready` id whose dependencies are satisfied. A `superseded` story does not stay active, including when its replacement is waiting on dependencies. Point the state file at the selected story. When the selected story is `ready`, start it. When a different story is selected and the previous story is still `in-progress`, set the previous story back to `ready`. When no story qualifies, stop and name the blocker.
 
-When `analyze`, `spec`, or `story` would go to `review` and `Resume` is not empty, pop the head and go there instead. Keep `Resume` when the step above is downstream work and is not the head.
+When `analyze`, `spec`, or `story` would go to `review` and `Resume` is not empty, pop the head and go there instead. When `Resume` is empty and `Return to` is `finish`, set `Next step` to `finish` instead. Keep `Resume` when the step above is downstream work and is not the head. Leave `Return to` as `finish` until the story is marked done.
 
 When a completed `code` or `test` agent's happy path is the head of `Resume`, pop it and take that step.
 
 `Resume` is empty before `review` or `validate`. When it is not, stop and report the broken stack. Do not review and do not validate.
+
+When the chosen next step is `finish` and this section did not already stop, and `Pending findings` is not `none`, set `Return to` to `finish`. When the first pending bullet matches `Holding finding`, stop and report that finding. Do not mark the story done. Otherwise set `Next step` to the route of the first pending bullet and stop. Do not mark the story done. The next turn delegates that specialist. Skip this redirect after `needs-user`, `failed`, or an earlier stop in this section.
 
 ## Validate
 
@@ -158,6 +192,8 @@ Stop after recording the next step.
 ## Finish
 
 Run this step only when `Next step` is `finish`. Run the Impact scan first. When it sets `Next step` to `story`, stop. Do not mark the story `done`.
+
+When `Pending findings` is not `none`, set `Return to` to `finish`. When the first pending bullet matches `Holding finding`, stop and report that finding. Do not mark the story done. Otherwise set `Next step` to the route of the first pending bullet and stop. Do not mark the story done. Do not write the finding. The next turn delegates that specialist.
 
 When `Routed through analyze` is `yes`, confirm the corrected fact is in `analysis/` or `.cursor/docs/` and that both indexes were updated. When that lesson is missing, set the next step to `analyze` and stop. Do not write the lesson in this chat.
 

@@ -5,7 +5,7 @@ description: Sequence Atari 2600 port discovery one slice at a time by delegatin
 
 # Discovery
 
-Orchestrate one slice. Do not analyze, specify, or write story content in this chat. Do not write the C# port. The parent may write `discovery-state.md`. It may also apply the Impact status change in `.cursor/skills/implement/SKILL.md`: set a story to `needs-reassessment` in the story body and in `stories/INDEX.md`. Do not write `stories/implementation-state.md`. Do not write a replacement story.
+Orchestrate one slice. Do not analyze, specify, or write story content in this chat. Do not write the C# port. The parent may write `discovery-state.md`. It may also apply the Impact status change in `.cursor/skills/implement/SKILL.md`: set a story to `needs-reassessment` in the story body and in `stories/INDEX.md`. Do not write `stories/implementation-state.md`. Do not write a replacement story. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation.
 
 ## Before delegating
 
@@ -45,19 +45,24 @@ Set the fields in this order:
 - Next step: analyze
 - Analysis revision: 0
 - Specification revision: none
+- Pending findings: none
+- Dispatched finding: none
+- Holding finding: none
 ```
 
-The parent owns this file. Specialists do not edit it. Delete it when the slice is finished.
+The parent owns this file. Specialists do not edit it. Delete it when the slice is finished and `Pending findings` is `none`.
 
 ## One specialist per turn
 
 Delegate once. After the specialist returns, set `Next step` from the rules below, report the handoff, and stop. Do not start the next specialist.
 
-Pass the slice name and the files the specialist is allowed to read. Do not start implement or verify.
+Pass the slice name, the files the specialist is allowed to read, and any pending findings whose route is that specialist. Do not start implement or verify.
 
 ## Routing
 
 Read the fenced YAML envelope defined in `.cursor/skills/implement/SKILL.md`. Prose does not override it. A missing block or a missing `status` is `failed`. A `completed` handoff with blockers is `blocked`. This skill has no resume stack.
+
+Record, hold, and pass findings with the Out-of-scope findings procedure in `.cursor/skills/implement/SKILL.md`, including `Holding finding`. Discovery has no `Return to` and no finish redirect. A missing findings line in `discovery-state.md` means `none`.
 
 When the agent is `spec` and `status` is `blocked`, apply the Impact status change before the `blocked` rule. When a story that cites a requirement in this slice is `needs-reassessment`, set `Next step` to `story` and stop. Pass those story ids. Do not apply this handoff's blocker route. Leave the specification revision unchanged.
 
@@ -70,3 +75,5 @@ When the agent is `spec` and `status` is `blocked`, apply the Impact status chan
 - After `analyze`, if `behavior_changed` is `yes`, increment the analysis revision and set the next step to `spec`, including when requirements or stories already exist. If `behavior_changed` is `no`, do not bump the revision. Set the next step to `spec`.
 - After `spec`, set the specification revision equal to the analysis revision. Apply the Impact status change. Then set the next step to `story` when `requirements_changed` is `yes`, any story that is not `superseded` and cites a requirement in this slice is `needs-reassessment` or cites a requirement that is not `confirmed`, or any confirmed requirement is still unstoried. Pass the affected story ids on that story pass. When no requirement remains to story, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file and name the next slice.
 - After `story`, leave the revisions unchanged. A story still `needs-reassessment` makes the handoff `failed`. Stop. Do not delete the file. When a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. When every confirmed requirement is storied or recorded as not storied, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file and name the next slice.
+
+After those bullets, when the chosen result is to delete the file and `Pending findings` is not `none`, keep the file. When the first pending bullet matches `Holding finding`, stop and report that finding. Otherwise set `Next step` to the route of the first pending bullet. The next turn delegates that specialist.

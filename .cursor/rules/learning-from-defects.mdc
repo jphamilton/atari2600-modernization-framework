@@ -1,16 +1,18 @@
 ---
-description: Continuous Learning from defects and knowledge capture
+description: Continuous learning from defects and knowledge capture
 alwaysApply: true
 ---
 
 # Learning From Defects
 
-When a defect is caused by an incorrect understanding of Atari 2600 hardware, 6502 assembly, or a porting technique:
+A defect caused by an incorrect understanding of Atari 2600 hardware, 6502 assembly, or a porting technique is corrected at the cause. Fixing only the symptom in the current game leaves the obligation unfinished.
 
-- Correct the implementation.
-- Correct any affected technical documentation.
-- Document the root cause and the correct interpretation in the relevant knowledge document.
-- Add a regression test when practical.
-- Record a reusable prevention strategy if the same mistake could occur in another game port.
+The orchestrator delegates each part. It delegates a specialist named by a report, and it follows the existing route when an upstream correction changes that specialist's inputs. A part with no report and no changed input stays unscheduled. Each specialist performs only the part inside its responsibilities in `AGENTS.md`:
 
-Do not merely fix the symptom in the current game.
+- `analyze` corrects the affected analysis and platform documents, records the root cause and the correct interpretation, and records a reusable prevention strategy when the same mistake could occur in another game port.
+- `spec` corrects requirements that the corrected evidence invalidates.
+- `story` corrects stories and acceptance criteria that depend on those requirements.
+- `code` corrects the implementation.
+- `test` adds a regression test when practical.
+
+The specialist that discovers the defect reports it with the evidence and the responsible route, as defined in `AGENTS.md` under Responsibilities. It performs a correction only when that correction is already inside its assigned writes. It leaves every other artifact unchanged.

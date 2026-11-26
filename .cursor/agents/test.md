@@ -8,11 +8,18 @@ model: inherit
 
 Write tests for the one story named in the delegation. Do not change production code. Do not invent game behavior.
 
+## Out of scope
+
+Read Responsibilities in `AGENTS.md`. Write only the test projects this file allows. Report every other discovery, defect, inconsistency, or knowledge gap in `blockers` when it prevents this turn from being completed correctly, and in `findings` otherwise. Include the route, the evidence, and an id when you have one.
+
+A production defect is a blocker routed to `code`. Leave `src/` unchanged. Leave an assertion unchanged when it matches the confirmed requirement and the acceptance criteria. A finding included in the delegation is part of this turn when its route is `test`, including a regression for a corrected hardware or 6502 misunderstanding when that regression is practical.
+
 ## Before writing
 
-1. Read `.cursor/skills/implement/SKILL.md`, the Projects section.
-2. Read the story acceptance criteria and the confirmed requirements it names.
-3. Read the production types those criteria call.
+1. Read the Responsibilities section of `AGENTS.md`.
+2. Read `.cursor/skills/implement/SKILL.md`, the Projects section.
+3. Read the story acceptance criteria and the confirmed requirements it names.
+4. Read the production types those criteria call.
 
 Do not read `source/`.
 
@@ -55,6 +62,7 @@ acceptance_changed:
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. Use `code` when the production code does not implement a stated requirement. Leave the unused facts empty. When `status` is `completed`, leave `blockers` empty and name each covered acceptance item in the lines before the block.

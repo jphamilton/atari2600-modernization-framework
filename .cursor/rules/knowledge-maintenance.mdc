@@ -7,22 +7,18 @@ alwaysApply: true
 
 This project contributes to a reusable Atari 2600 game porting knowledge base.
 
-During analysis, implementation, testing and debugging:
+Knowledge capture and documentation maintenance are mandatory. They are fulfilled by the specialist that owns the artifact, as named in `AGENTS.md` under Responsibilities. The orchestrator sequences that work. A project-wide obligation does not give any agent permission to write outside those responsibilities.
 
-- Consult relevant existing documentation before performing work.
-- Capture meaningful reusable Atari 2600 knowledge in `.cursor/docs/`.
-- Capture game-specific discoveries in `analysis/`.
-- Update existing documents rather than creating redundant documentation.
-- Correct inaccurate documentation when new evidence is discovered.
-- Distinguish verified facts from assumptions.
-- Maintain documentation indexes and cross-references.
-- Maintain documentation routing instructions in `AGENTS.md`.
-- Preserve reusable lessons learned from defects and incorrect assumptions.
+Consult the documentation your own instructions already allow you to read.
 
-Review documentation requirements before considering a task complete.
+When meaningful knowledge is discovered or existing knowledge is corrected, the owning specialist updates that artifact. Every other agent reports an out-of-scope finding, as defined in `AGENTS.md` under Responsibilities, and leaves the artifact unchanged.
 
-Documentation updates are required when meaningful knowledge is discovered or existing knowledge is corrected. Do not make unnecessary documentation changes when no new knowledge has been acquired.
+Skip documentation edits when no new knowledge was acquired.
 
-Do not modify unrelated project rules or governing instructions.
+Index ownership and the documentation routing in `AGENTS.md` are defined in that file. Specialists, and the discovery, implement, and verify parents, leave `AGENTS.md` unchanged during a slice or story.
 
-For detailed reverse-engineering and documentation standards, consult `ANALYSIS_INSTRUCTIONS.md`.
+The orchestrator reviews these obligations before marking a story or slice complete, and fulfills any gap by delegation.
+
+Leave unrelated project rules and other governing instructions unchanged during a slice or story.
+
+The analyze procedure for platform documents is `ANALYSIS_INSTRUCTIONS.md`.

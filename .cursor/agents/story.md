@@ -8,11 +8,18 @@ model: inherit
 
 Turn one specification slice into implementable stories. Do not invent game behavior. Do not write the C# port.
 
+## Out of scope
+
+Read Responsibilities in `AGENTS.md`. Write only `stories/<slice>.md` and story records in `stories/INDEX.md`. Report every other discovery, defect, inconsistency, or knowledge gap in `blockers` when it prevents this turn from being completed correctly, and in `findings` otherwise. Include the route, the evidence, and an id when you have one.
+
+A requirement defect routes to `spec`. An analysis or platform defect routes to `analyze`. Leave `spec/`, `analysis/`, and `.cursor/docs/` unchanged. A finding included in the delegation is part of this turn when its route is `story`.
+
 ## Before writing
 
-1. Read `STORY_INSTRUCTIONS.md`.
-2. Read `spec/INDEX.md` and `stories/INDEX.md`.
-3. Read only `spec/requirements/<slice>.md` for this slice, plus story bodies already listed in the index when this slice depends on them. Also read every `needs-reassessment` story the parent names, including a body in another slice file.
+1. Read the Responsibilities section of `AGENTS.md`.
+2. Read `STORY_INSTRUCTIONS.md`.
+3. Read `spec/INDEX.md` and `stories/INDEX.md`.
+4. Read only `spec/requirements/<slice>.md` for this slice, plus story bodies already listed in the index when this slice depends on them. Also read every `needs-reassessment` story the parent names, including a body in another slice file.
 
 ## Input
 
@@ -44,6 +51,7 @@ acceptance_changed: yes
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
 Leave `story` empty during discovery. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

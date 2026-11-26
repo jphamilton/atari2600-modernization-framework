@@ -34,6 +34,7 @@ If that slice has no analysis document yet, stop. Write one question that names 
 - Do not turn an assumption into a confirmed requirement.
 - Do not change original behavior unless `spec/modern-requirements.md` lists an entry that authorizes that change.
 - Do not add, remove, or reinterpret entries in `spec/modern-requirements.md`. Only the user edits that file. An empty file means the specification matches original behavior.
+- Report an analysis or platform defect under Responsibilities in `AGENTS.md`. Leave `analysis/` and `.cursor/docs/` unchanged. An open gap stays a question in `spec/questions-for-analysis.md`.
 
 ## Where requirements live
 

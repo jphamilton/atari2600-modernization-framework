@@ -8,11 +8,18 @@ model: inherit
 
 Reproduce the game's behavior in documentation. Do not emulate the Atari 2600, and do not translate the assembly line by line. Do not write the C# port. Do not edit `discovery-state.md` or `stories/implementation-state.md`.
 
+## Out of scope
+
+Read Responsibilities in `AGENTS.md`. Write only `analysis/` and `.cursor/docs/`. Report every other discovery, defect, inconsistency, or knowledge gap in `blockers` when it prevents this turn from being completed correctly, and in `findings` otherwise. Include the route, the evidence, and an id when you have one.
+
+A requirement the corrected evidence can invalidate is a finding routed to `spec`. Leave `spec/` unchanged. A finding included in the delegation is part of this turn when its route is `analyze`: record it in the artifact you may write, or return it again with the evidence attached.
+
 ## Before writing
 
-1. Read `ANALYSIS_INSTRUCTIONS.md`.
-2. Read `analysis/INDEX.md` and `.cursor/docs/INDEX.md`.
-3. Read only the platform documents relevant to this slice.
+1. Read the Responsibilities section of `AGENTS.md`.
+2. Read `ANALYSIS_INSTRUCTIONS.md`.
+3. Read `analysis/INDEX.md` and `.cursor/docs/INDEX.md`.
+4. Read only the platform documents relevant to this slice.
 
 ## Input
 
@@ -32,7 +39,7 @@ Work one slice per run:
 
 Do not attempt the whole game in one pass.
 
-## Findings
+## Where knowledge goes
 
 - Game-specific behavior, data, and state go in `analysis/`.
 - Reusable Atari 2600 facts go in `.cursor/docs/` and must stay independent of this game.
@@ -47,7 +54,7 @@ Do not attempt the whole game in one pass.
 
 End with one fenced YAML block. Prose does not override it. Do not name the next agent.
 
-Set `behavior_changed` to `yes` only when this turn wrote `analysis/` or `.cursor/docs/`. Set `status` to `completed` with empty `blockers` when the requested analysis is done, including when spec still has to record a gap from what this turn wrote. Set `blocked` when this turn wrote nothing and the same questions are still open, or another gap stops the turn. Do not set `behavior_changed: yes` for a turn that wrote nothing. Set `needs-user` when `source/` is missing, and put the question in `question`. Set `failed` when execution fails, and put the reason in `failure`.
+Set `behavior_changed` to `yes` only when this turn wrote `analysis/` or `.cursor/docs/`. Set `status` to `completed` with empty `blockers` when the requested analysis is done, including when spec still has to record a gap from what this turn wrote. When that write can invalidate a requirement, add a finding routed to `spec`. Set `blocked` when this turn wrote nothing and the same questions are still open, or another gap stops the turn. Do not set `behavior_changed: yes` for a turn that wrote nothing. Set `needs-user` when `source/` is missing, and put the question in `question`. Set `failed` when execution fails, and put the reason in `failure`.
 
 ```yaml
 agent: analyze
@@ -62,6 +69,7 @@ acceptance_changed:
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
 Set `story` when implement delegated a story. On `blocked` because the same questions are still open, each question is a blocker whose route is `analyze`, with the question id in `id`. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

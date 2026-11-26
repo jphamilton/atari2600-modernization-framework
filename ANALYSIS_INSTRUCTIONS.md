@@ -137,7 +137,7 @@ Document how hardware-dependent behavior can be represented independently of the
 
 ## Continuous Platform Knowledge Capture
 
-Platform knowledge capture is a required part of the analysis process.
+Platform knowledge capture is a required part of the analysis process. The analyze specialist performs this procedure. Another specialist that discovers platform knowledge reports it under Responsibilities in `AGENTS.md` and leaves `.cursor/docs/` unchanged.
 
 Whenever meaningful Atari 2600-specific knowledge is discovered:
 

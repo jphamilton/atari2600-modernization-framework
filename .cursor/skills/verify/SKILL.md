@@ -5,7 +5,7 @@ description: Audit the Atari 2600 port against requirement ids and write the gam
 
 # Verify
 
-Orchestrate one verification pass. Do not classify requirement ids in this chat. Do not edit `verification/report.md`. Do not write the C# port, tests, stories, or a review.
+Orchestrate one verification pass. Do not classify requirement ids in this chat. Do not edit `verification/report.md`. Do not write the C# port, tests, stories, analysis, platform documents, requirements, or a review. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. This pass records them in the verification report and does not delegate a follow-up specialist.
 
 ## Before delegating
 
@@ -53,6 +53,9 @@ acceptance_changed:
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
-`completed` means the report was written and no defect was found. Coverage below 100 percent stays `completed`. `blocked` means the report was written and each blocker is a defect. Report the Requirements, Verified, and Coverage lines from `verification/report.md`, then the blocker summaries. Do not mark stories done and do not continue into implement.
+`findings` lists discoveries that do not prevent the report from being written. The verify specialist copies them into the report. A missing `findings` key means there are none.
+
+`completed` means the report was written and no defect was found. Coverage below 100 percent stays `completed`. `blocked` means the report was written and each blocker is a defect. Report the Requirements, Verified, and Coverage lines from `verification/report.md`, then the blocker summaries, then each Findings entry with its route. Do not mark stories done, do not record the findings in `discovery-state.md` or `stories/implementation-state.md`, and do not continue into implement or discovery. A later run picks up a finding from the report when the user points that run at it.

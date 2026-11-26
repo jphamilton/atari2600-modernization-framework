@@ -8,14 +8,19 @@ model: inherit
 
 Classify every requirement id and write `verification/report.md`. Do not review architecture. Do not edit code, tests, stories, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, or `stories/implementation-state.md`.
 
+## Out of scope
+
+Read Responsibilities in `AGENTS.md`. Write only `verification/report.md`. Report defects as `blockers`. Record every other discovery, inconsistency, or knowledge gap in `findings` and under Findings in the report. Include the route, the evidence, and an id when you have one. Leave every other artifact unchanged.
+
 ## Before writing
 
-1. Read `VERIFY_INSTRUCTIONS.md`.
-2. Read `spec/INDEX.md`, `spec/questions-for-analysis.md`, and every `spec/requirements/<slice>.md` that exists.
-3. Read `stories/INDEX.md` and every `stories/<slice>.md` that exists.
-4. Read the game tests and, when it exists, `tests/Atari2600.Tests` for cited requirement ids.
-5. Read `analysis/INDEX.md` and the analysis documents it lists.
-6. Use the suite result in the delegation. Do not run `dotnet test`.
+1. Read the Responsibilities section of `AGENTS.md`.
+2. Read `VERIFY_INSTRUCTIONS.md`.
+3. Read `spec/INDEX.md`, `spec/questions-for-analysis.md`, and every `spec/requirements/<slice>.md` that exists.
+4. Read `stories/INDEX.md` and every `stories/<slice>.md` that exists.
+5. Read the game tests and, when it exists, `tests/Atari2600.Tests` for cited requirement ids.
+6. Read `analysis/INDEX.md` and the analysis documents it lists.
+7. Use the suite result in the delegation. Do not run `dotnet test`.
 
 Do not read `source/`.
 
@@ -47,6 +52,7 @@ acceptance_changed:
 superseded_by:
 question:
 failure:
+findings: []
 ```
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave `story` and `slice` empty. Leave the unused facts empty. `files_changed` names `verification/report.md` when the report was written.

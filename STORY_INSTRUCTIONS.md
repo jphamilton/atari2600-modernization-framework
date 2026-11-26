@@ -27,6 +27,7 @@ Work one specification slice per run. The slices match specification: architectu
 - List each `provisional` requirement id as deferred, with its question id. Do not turn it into a ready story.
 - Do not add behavior that the requirements do not state.
 - Do not edit `spec/`, `analysis/`, `.cursor/docs/`, or `source/`.
+- Report a requirement, analysis, or platform defect under Responsibilities in `AGENTS.md`. A requirement defect routes to `spec`. An analysis or platform defect routes to `analyze`.
 - Do not write the C# port.
 - Do not set or clear `in-progress`, `needs-reassessment`, or `done`. The implement skill owns those statuses. The parent sets `needs-reassessment`. Clear it only by superseding the story.
 - Supersede every `needs-reassessment` story the parent names. Also supersede every `needs-reassessment` story that cites a requirement from this slice, including a story whose body is in another slice file.

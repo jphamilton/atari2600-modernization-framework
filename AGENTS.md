@@ -25,11 +25,63 @@ When game behavior depends on platform behavior, link to the platform document. 
 
 Analysis and platform documents remain the evidence. The specification does not replace them.
 
+Who may update each index, and who may change the documentation routing in this file, is defined under Responsibilities.
+
+## Responsibilities
+
+This section is the authority for specialist boundaries, documentation ownership, and out-of-scope findings. Other rules and instructions point here. Project-wide obligations do not give an agent permission to work outside the responsibilities below.
+
+### Specialists
+
+| Specialist | Responsibility | Writes |
+| --- | --- | --- |
+| Analyze | Game-specific analysis and reusable Atari 2600 knowledge | `analysis/`, `.cursor/docs/` |
+| Spec | Behavioral requirements and questions for analysis | `spec/requirements/`, `spec/INDEX.md`, `spec/questions-for-analysis.md` |
+| Story | Technical stories, acceptance criteria, and dependencies | `stories/<slice>.md`, and story records in `stories/INDEX.md` |
+| Code | Production implementation | `src/<game>/`, and `src/Atari2600/` when the story extracts a documented platform rule |
+| Test | Acceptance tests and regression tests | `tests/<game>.Tests/`, `tests/Atari2600.Tests/` |
+| Review | Independent evaluation and defect reporting | nothing |
+| Verify | Requirement traceability report | `verification/report.md` |
+
+The discovery, implement, and verify parents orchestrate. They delegate, route, keep workflow state, and decide completion. They write `discovery-state.md` or `stories/implementation-state.md`, and the story statuses their skills already assign. They do not write specialist artifacts.
+
+### Indexes and documentation routing
+
+- `analysis/INDEX.md`, `.cursor/docs/INDEX.md`, and cross-references inside those trees: analyze, when a document there is created, renamed, removed, or corrected.
+- `spec/INDEX.md`: spec.
+- `stories/INDEX.md`: story, for records and for status `ready` or `superseded`. The discovery and implement parents, for status `needs-reassessment`, `in-progress`, or `done` only.
+- Documentation routing in this file: edit it when the workflow instructions themselves change. Specialists do not edit it. Discovery, implement, and verify do not edit it during a slice or story.
+- `spec/modern-requirements.md`: the user.
+- `.cursor/rules/`: unchanged during discovery, implementation, and verification.
+
+### Out-of-scope findings
+
+A specialist reports every discovery, defect, inconsistency, or knowledge gap outside the artifacts it writes. It includes the route (the specialist in the table that owns the fix), the evidence that specialist needs, and an id when a requirement, question, or story is already known. It records whether the report prevents the current turn from being completed correctly by the list it uses:
+
+- `blockers` prevent completion. `status` is `blocked`.
+- `findings` do not prevent completion. `status` may be `completed`.
+
+The discovering specialist leaves the other artifact unchanged.
+
+The orchestrator keeps every unresolved report until the owning specialist completes it. Blocking reports use the existing blocker route on that handoff. Non-blocking reports stay pending while the story or slice continues. Implement delegates each pending report before marking the story done. Discovery delegates each pending report before finishing the slice. Each delegation is the one specialist for that turn. When that specialist completes and returns the same report, the orchestrator holds it and asks whether to dispatch it again or drop it. The story or slice stays unfinished until the user answers.
+
+The verify parent does not delegate a follow-up specialist. The verify specialist records non-blocking reports in `verification/report.md`. The parent names the route when it reports the handoff. A later discovery or implement run picks up a report from that file when the user points the run at it.
+
+A specialist whose delegation includes a report routed to it resolves that report in the artifacts it writes, or returns the report again with the evidence attached.
+
+### Examples
+
+1. Code can finish the story and also finds undocumented hardware behavior. It adds a finding routed to `analyze` and leaves `analysis/` and `.cursor/docs/` unchanged. Implement keeps the finding pending through test and review, then delegates `analyze` before marking the story done.
+2. Test finds a production defect. It adds a blocker routed to `code`, leaves `src/` unchanged, and leaves the assertion unchanged when the assertion matches the confirmed requirement.
+3. Review finds that a requirement rests on a wrong reading of the assembly. It adds a blocker routed to `analyze` and leaves every artifact unchanged. When the requirement misstates analysis that already matches the assembly, the blocker route is `spec`.
+4. Analyze corrects platform knowledge that can invalidate a requirement. It writes the knowledge in `analysis/` or `.cursor/docs/` and adds a finding routed to `spec`. It leaves `spec/` unchanged. The following spec delegation receives the finding.
+5. Any specialist finds reusable knowledge that does not prevent its assigned work. It adds a finding and finishes that work. The orchestrator delegates the owning specialist later and does not add that write to the discovering specialist's turn.
+
 ## Phases
 
 - **Analyze** — use the `analyze` subagent (`/analyze`) to reverse-engineer `source/` into `analysis/` and `.cursor/docs/`. When `spec/questions-for-analysis.md` has open questions, `/analyze` answers those from `source/` and still does not edit `spec/`.
 - **Specify** — use the `spec` subagent (`/spec`) to turn one analysis slice into requirements. It writes gaps to `spec/questions-for-analysis.md` and does not edit `analysis/` or `.cursor/docs/`.
 - **Story** — use the `story` subagent (`/story`) to turn one specification slice into implementable stories. It writes `stories/` and does not edit `spec/`, `analysis/`, or `.cursor/docs/`.
-- **Discovery** — the parent agent follows `.cursor/skills/discovery/SKILL.md` (`/discovery`). It sequences analyze, spec, and story one slice at a time. It records the active slice and next step in `discovery-state.md`. It does not write analysis, spec, or story content. When a cited requirement is no longer confirmed, the parent marks those stories `needs-reassessment` and a story pass reassesses them before the slice is finished.
-- **Implement** — the parent agent follows `.cursor/skills/implement/SKILL.md` (`/implement`). It takes one ready story and delegates one specialist per turn: `code`, `test`, `review`, or back to `analyze`, `spec`, or `story` when a finding belongs there. A blocked `code` or `test` handoff routes to that blocker and resumes the blocked agent afterward. The parent does not start the next happy-path specialist. A 6502 or hardware misunderstanding returns to `analyze` before any code change. When a cited requirement is no longer confirmed, the parent marks those stories `needs-reassessment` and a story pass reassesses them before implementation continues. After review accepts, the parent runs `dotnet format`, `dotnet build`, and `dotnet test`. A validation test failure returns to `review` for classification. The confirmed requirement is the authority for that classification. On a pass, the parent checks the knowledge docs, marks the story done, and reports. Game code and tests live in the game library and its test project. Shared platform code and tests live in `src/Atari2600` and `tests/Atari2600.Tests`, created only when a story extracts that behavior. The parent does not implement, test, or review.
-- **Verify** — the parent agent follows `.cursor/skills/verify/SKILL.md` (`/verify`). It runs only when asked, including while stories are still `ready`. The parent runs `dotnet test` once and delegates the `verify` subagent. The subagent writes `verification/report.md` and classifies every requirement id that is not `superseded`. It does not edit code, tests, `spec/`, `stories/`, `analysis/`, or `.cursor/docs/`. Coverage below 100 percent is a completed report. A failing test, a test that does not assert the requirement verification, a live citation of a superseded requirement, acceptance criteria that do not match a confirmed requirement, a requirement that does not match its analysis, and a verified analysis finding with no requirement are blockers. The parent does not classify rows. An empty implement queue does not start verify.
+- **Discovery** — the parent agent follows `.cursor/skills/discovery/SKILL.md` (`/discovery`). It sequences analyze, spec, and story one slice at a time. It records the active slice, the next step, and pending out-of-scope findings in `discovery-state.md`. It does not write analysis, spec, or story content. It delegates each pending finding before finishing the slice. When a cited requirement is no longer confirmed, the parent marks those stories `needs-reassessment` and a story pass reassesses them before the slice is finished.
+- **Implement** — the parent agent follows `.cursor/skills/implement/SKILL.md` (`/implement`). It takes one ready story and delegates one specialist per turn: `code`, `test`, `review`, or back to `analyze`, `spec`, or `story` when a finding belongs there. A blocked `code` or `test` handoff routes to that blocker and resumes the blocked agent afterward. The parent does not start the next happy-path specialist. A 6502 or hardware misunderstanding returns to `analyze` before any code change. When a cited requirement is no longer confirmed, the parent marks those stories `needs-reassessment` and a story pass reassesses them before implementation continues. After review accepts, the parent runs `dotnet format`, `dotnet build`, and `dotnet test`. A validation test failure returns to `review` for classification. The confirmed requirement is the authority for that classification. On a pass, the parent delegates any pending out-of-scope findings, confirms a lesson routed through analyze is already recorded, marks the story done, and reports. The parent does not write that lesson. Game code and tests live in the game library and its test project. Shared platform code and tests live in `src/Atari2600` and `tests/Atari2600.Tests`, created only when a story extracts that behavior. The parent does not implement, test, or review.
+- **Verify** — the parent agent follows `.cursor/skills/verify/SKILL.md` (`/verify`). It runs only when asked, including while stories are still `ready`. The parent runs `dotnet test` once and delegates the `verify` subagent. The subagent writes `verification/report.md` and classifies every requirement id that is not `superseded`. It does not edit code, tests, `spec/`, `stories/`, `analysis/`, or `.cursor/docs/`. Coverage below 100 percent is a completed report. A failing test, a test that does not assert the requirement verification, a live citation of a superseded requirement, acceptance criteria that do not match a confirmed requirement, a requirement that does not match its analysis, and a verified analysis finding with no requirement are blockers. The parent does not classify rows and does not delegate a follow-up specialist. Out-of-scope findings remain in the verification report. An empty implement queue does not start verify.
