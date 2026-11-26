@@ -24,9 +24,26 @@ Review the one story named in the delegation. Do not edit code, tests, stories, 
 
 A finding that analysis misunderstood the 6502 or the hardware routes to `analyze` and blocks acceptance.
 
+## Validation failure
+
+When the delegation includes `Validation failure`, classify that failure. Do not accept the story. Do not edit files.
+
+The confirmed requirements and the story acceptance criteria are the authority. Production code and the current assertion are not.
+
+Emit one blocker per root cause:
+
+- The implementation does not meet a confirmed requirement or acceptance criterion: route `code`.
+- The assertion does not match a confirmed requirement or acceptance criterion: route `test`.
+- The acceptance criteria do not match a confirmed requirement: route `story`.
+- The requirement does not match the linked analysis: route `spec`.
+- The analysis misunderstood the 6502 or the hardware: route `analyze`.
+- The failure is environment or tooling, so the run is not evidence about behavior: route `parent`.
+
+When the tests did not run, `parent` is the only blocker. Evidence quotes the requirement id or acceptance item and the failing assertion. Do not propose a change that makes the test match the code.
+
 ## Handoff
 
-Accept only when no finding blocks acceptance. End with one fenced YAML block. Prose does not override it. Do not name the next agent. Do not propose a code patch for an `analyze` finding.
+Accept only when no finding blocks acceptance. A delegation that includes `Validation failure` stays `blocked`. End with one fenced YAML block. Prose does not override it. Do not name the next agent. Do not propose a code patch for an `analyze` finding.
 
 Set `status` to `completed` and leave `blockers` empty when accepting. Set `blocked` with one blocker per finding otherwise. A finding that analysis misunderstood the 6502 or the hardware uses route `analyze`.
 
@@ -49,4 +66,4 @@ question:
 failure:
 ```
 
-`route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty. `files_changed` stays empty. Set `failed` when the review cannot be completed, and put the reason in `failure`.
+`route` is `analyze`, `spec`, `story`, `code`, or `test`. A validation failure may use `parent` when the run is not evidence about behavior. Leave the unused facts empty. `files_changed` stays empty. Set `failed` when the review cannot be completed, and put the reason in `failure`.

@@ -37,9 +37,10 @@ When starting a story, set its status to `in-progress` in the story body and in 
 - Resume:
 - Routed through analyze: no
 - Analyze note:
+- Validation failure:
 ```
 
-The parent owns this file and those status fields, including the change to `needs-reassessment`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting.
+The parent owns this file and those status fields, including the change to `needs-reassessment`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting. A missing `Validation failure` is empty.
 
 ## Impact
 
@@ -63,7 +64,7 @@ The story agent clears `needs-reassessment` by superseding the story. `requireme
 
 Delegate once. After the specialist returns, set `Next step` from the rules below, report the handoff, and stop. Do not start the next specialist.
 
-Pass the story id, the requirement ids it names, the finding text when a review routed here, and the files that specialist may read. When delegating `story` for `needs-reassessment`, pass every story id with that status.
+Pass the story id, the requirement ids it names, the finding text when a review routed here, and the files that specialist may read. When `Validation failure` is set, pass it with the `review` delegation and do not classify it. When delegating `story` for `needs-reassessment`, pass every story id with that status.
 
 When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate.
 
@@ -92,7 +93,7 @@ question:
 failure:
 ```
 
-`route` is `analyze`, `spec`, `story`, `code`, or `test`. `id` and `evidence` are optional. `question` is set only for `needs-user`. `failure` is set only for `failed`.
+`route` is `analyze`, `spec`, `story`, `code`, or `test`. A `review` blocker may also use `parent` for an environment or tooling failure. No other agent uses `parent`. `id` and `evidence` are optional. `question` is set only for `needs-user`. `failure` is set only for `failed`.
 
 `analyze` sets `behavior_changed` to `yes` only when it wrote `analysis/` or `.cursor/docs/`. `spec` sets `requirements_changed` to `yes` when requirement ids were added or superseded. An open question is a blocker whose route is `analyze`. `story` sets `acceptance_changed` to `yes` when story ids were added or superseded or acceptance criteria changed, and sets `superseded_by` to the active story's replacement when that story was superseded. The parent re-reads both indexes after `story` and does not trust `superseded_by` alone when more than one story was reassessed. `review` accepts with `completed` and no blockers. Each finding is a blocker and keeps its evidence.
 
@@ -107,9 +108,9 @@ Apply the envelope before the happy path. A `completed` handoff with blockers is
 When the agent is `spec` and `status` is `completed` or `blocked`, run the Impact scan before the bullets below. When any story is `needs-reassessment`, clear `Resume`, set `Next step` to `story`, and stop. Do not apply this handoff's blocker route.
 
 - `needs-user` or `failed`: leave `Next step` unchanged. Stop and report `question` or `failure`.
-- `blocked`: do not take the happy path. Choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. Pass every blocker with that route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
+- `blocked`: do not take the happy path. When the blocked agent is `review`, clear `Validation failure`. When any blocker route is `parent`, set `Next step` to `validate` and stop. Do not delegate. Do not push `Resume`. Report the summary. Only `review` may use route `parent`. When no blocker route is `parent`, choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. Pass every blocker with that route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
 - When `code` or `test` is blocked, prepend that agent to `Resume` unless it is already the head. Then set `Next step` to the route.
-- Do not prepend `review`. Review findings return toward review through the rules below. Leave `Resume` unchanged.
+- Do not prepend `review`. A validation classification does not push `review` onto `Resume`. Review findings return toward review through the rules below. Leave `Resume` unchanged. After `code` or `test` completes, the happy path returns through `review` and `validate`, and `Resume` is empty entering that review.
 
 Pop the head of `Resume` when the step you would take is that name.
 
@@ -144,11 +145,13 @@ From the repository root, in order:
 2. `dotnet build`
 3. `dotnet test`
 
-Record pass or failure. Leave the story `in-progress`.
+Record pass or failure. Leave the story `in-progress`. Do not classify a failure in this chat.
 
-- A missing solution, a format failure, or a build failure sets the next step to `code`.
-- A test failure sets the next step to `test`.
-- All three passing sets the next step to `finish`.
+- A missing solution or a format failure sets the next step to `code`.
+- A build failure whose error paths are all under `tests/` records those paths and messages in `Validation failure` and sets the next step to `review`.
+- Any other build failure sets the next step to `code`.
+- A test failure records the failing test names and assertion messages in `Validation failure` and sets the next step to `review`.
+- All three passing clears `Validation failure` and sets the next step to `finish`.
 
 Stop after recording the next step.
 

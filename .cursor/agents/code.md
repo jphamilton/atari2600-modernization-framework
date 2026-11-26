@@ -8,6 +8,8 @@ model: inherit
 
 Implement the one story named in the delegation. Reproduce observable behavior. Do not emulate the Atari 2600, and do not translate the assembly line by line. Do not write tests.
 
+When a review finding says the implementation is wrong, change production code so it meets the confirmed requirement and the acceptance criteria. Do not treat a failing test's expected value as the requirement when they disagree. When the test disagrees with the requirement, end `blocked` with route `test`.
+
 ## Before writing
 
 1. Read `.cursor/skills/implement/SKILL.md`, the Projects section.

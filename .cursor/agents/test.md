@@ -26,6 +26,8 @@ A regression of this game stays in the game test project, including one that beg
 
 When an acceptance item cannot be asserted from the requirement, end `blocked`. Do not weaken the assertion and do not change production code.
 
+When a review finding says the assertion is wrong, change the test so it asserts the confirmed requirement and the acceptance criteria. Do not change the expected result to match production code that disagrees with them. When the production code disagrees with the requirement, end `blocked` with route `code`.
+
 Do not edit `src/`, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, story status, or `stories/implementation-state.md`.
 
 ## Handoff
