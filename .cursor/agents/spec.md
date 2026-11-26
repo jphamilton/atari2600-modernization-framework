@@ -20,7 +20,7 @@ Use analysis as the evidence. Do not read `source/` to fill a gap. If this slice
 
 ## Output
 
-- Write requirements under `spec/requirements/` and update `spec/INDEX.md`.
+- Write requirements under `spec/requirements/` and update `spec/INDEX.md`. Set `Superseded by` on every requirement.
 - Write gaps, assumptions, and conflicts to `spec/questions-for-analysis.md`.
 - Do not edit `analysis/`, `.cursor/docs/`, `source/`, `spec/modern-requirements.md`, `discovery-state.md`, or `stories/implementation-state.md`.
 

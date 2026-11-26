@@ -5,7 +5,7 @@ description: Sequence Atari 2600 port discovery one slice at a time by delegatin
 
 # Discovery
 
-Orchestrate one slice. Do not analyze, specify, or write stories in this chat. Do not write the C# port. The parent may write only `discovery-state.md`.
+Orchestrate one slice. Do not analyze, specify, or write story content in this chat. Do not write the C# port. The parent may write `discovery-state.md`. It may also apply the Impact status change in `.cursor/skills/implement/SKILL.md`: set a story to `needs-reassessment` in the story body and in `stories/INDEX.md`. Do not write `stories/implementation-state.md`. Do not write a replacement story.
 
 ## Before delegating
 
@@ -19,16 +19,19 @@ Read:
 6. `discovery-state.md` when it exists
 7. `spec/requirements/<slice>.md` and `stories/<slice>.md` when they exist
 
-While `discovery-state.md` exists, continue its slice even if the user names another slice. Delegate the recorded next step. `Next step` is the routing authority while the file exists.
+While `discovery-state.md` exists, continue its slice even if the user names another slice.
+
+Apply the Impact status change before delegating. When a story that cites a requirement in this slice is `needs-reassessment`, set `Next step` to `story`. Pass those story ids and the requirement ids that are not `confirmed`. Report that each affected story's implementation and acceptance tests must be reassessed. While the file exists and no such story is `needs-reassessment`, delegate the recorded next step. `Next step` is the routing authority while the file exists.
 
 If the file does not exist, pick the slice. If the user names a slice, use that slice. Otherwise take the first slice in this order that is not finished: architecture, RAM, gameplay, timing, graphics/audio.
 
-A finished slice has matching revisions, no open question for that slice, and every confirmed requirement either storied or recorded as not storied. An open question blocks the slice when it blocks a requirement in that slice, or when it blocks nothing and names the slice.
+A finished slice has matching revisions, no open question for that slice, and every confirmed requirement either storied or recorded as not storied. Ignore `superseded` stories. A slice is not finished while any other story that cites its requirements is `needs-reassessment`, or cites a requirement that is not `confirmed`. An open question blocks the slice when it blocks a requirement in that slice, or when it blocks nothing and names the slice.
 
 Create `discovery-state.md` at the repository root only when no state file exists and the chosen slice is not finished. The revision fields are discovery pass counts written by the parent, not headers inside `analysis/` or `spec/`. The file does not notice hand-edits made outside discovery. A cold start with both analysis and a requirements file treats those revisions as equal. Only an analyze handoff that writes `analysis/` or `.cursor/docs/` advances the analysis revision. Do not copy open questions or a status into the file. The file's presence means the slice is in progress.
 
 Set the fields in this order:
 
+- Ignore `superseded` stories. Another story cites a requirement in this slice and is `needs-reassessment`, or cites a requirement that is not `confirmed`: apply the Impact status change, then `story`. If analysis already exists, analysis revision is `1`. If a requirements file already exists, specification revision is `1`. Otherwise specification revision is `none`.
 - No analysis document for the slice: `analyze`, analysis revision `0`, specification revision `none`.
 - An open question blocks the slice: `analyze`. If analysis already exists, analysis revision is `1`. If a requirements file already exists, specification revision is `1`. Otherwise specification revision is `none`.
 - Analysis exists and the slice has no requirements file: `spec`, analysis revision `1`, specification revision `none`.
@@ -56,6 +59,8 @@ Pass the slice name and the files the specialist is allowed to read. Do not star
 
 Read the fenced YAML envelope defined in `.cursor/skills/implement/SKILL.md`. Prose does not override it. A missing block or a missing `status` is `failed`. A `completed` handoff with blockers is `blocked`. This skill has no resume stack.
 
+When the agent is `spec` and `status` is `blocked`, apply the Impact status change before the `blocked` rule. When a story that cites a requirement in this slice is `needs-reassessment`, set `Next step` to `story` and stop. Pass those story ids. Do not apply this handoff's blocker route. Leave the specification revision unchanged.
+
 `failed` or `needs-user`: do not advance a revision. Do not change `Next step`. Stop and report `failure` or `question`.
 
 `blocked`: do not treat an unanswered pass as progress. Do not advance a revision unless `agent` is `analyze` and `behavior_changed` is `yes`. That write increments the analysis revision. A `spec` handoff that is blocked leaves the specification revision behind. The earliest blocker route of `analyze` or `spec` sets `Next step`. `analyze` is earlier than `spec`. An `analyze` handoff with `behavior_changed: no` and no `spec` blocker leaves the file unchanged, stops, and names those questions. When no blocker has route `analyze` or `spec`, leave `Next step` unchanged, stop, and name the blockers.
@@ -63,5 +68,5 @@ Read the fenced YAML envelope defined in `.cursor/skills/implement/SKILL.md`. Pr
 `completed`:
 
 - After `analyze`, if `behavior_changed` is `yes`, increment the analysis revision and set the next step to `spec`, including when requirements or stories already exist. If `behavior_changed` is `no`, do not bump the revision. Set the next step to `spec`.
-- After `spec`, set the specification revision equal to the analysis revision. Then set the next step to `story` when `requirements_changed` is `yes`, or any confirmed requirement is still unstoried. When no requirement remains to story, delete the file and name the next slice.
-- After `story`, leave the revisions unchanged. When a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. When every confirmed requirement is storied or recorded as not storied, delete the file and name the next slice.
+- After `spec`, set the specification revision equal to the analysis revision. Apply the Impact status change. Then set the next step to `story` when `requirements_changed` is `yes`, any story that is not `superseded` and cites a requirement in this slice is `needs-reassessment` or cites a requirement that is not `confirmed`, or any confirmed requirement is still unstoried. Pass the affected story ids on that story pass. When no requirement remains to story, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file and name the next slice.
+- After `story`, leave the revisions unchanged. A story still `needs-reassessment` makes the handoff `failed`. Stop. Do not delete the file. When a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. When every confirmed requirement is storied or recorded as not storied, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file and name the next slice.

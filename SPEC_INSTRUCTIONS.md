@@ -47,7 +47,7 @@ Requirement ids are global and never reused: `REQ-001`, `REQ-002`. The next free
 
 Reclassifying a requirement does not change its id.
 
-A change to the meaning of a requirement supersedes the old id and allocates a new one. Leave the superseded record in place. Point it at the replacement id.
+A change to the meaning of a requirement supersedes the old id and allocates a new one. Leave the superseded record in place. Set `Superseded by` to the replacement requirement id, or `none` when there is no replacement requirement.
 
 Question ids are global and never reused: `Q-001`, `Q-002`. The next free question id is in `spec/questions-for-analysis.md`.
 
@@ -60,6 +60,7 @@ Each requirement uses this shape:
 
 - Area: gameplay
 - Status: confirmed
+- Superseded by: none
 - Statement: ...
 - Verification: ...
 - Analysis: analysis/<file>.md
@@ -71,6 +72,7 @@ Each requirement uses this shape:
 
 - **Area** names the slice the behavior belongs to.
 - **Status** is `confirmed`, `provisional`, or `superseded`.
+- **Superseded by** is `none` unless this requirement is `superseded`. Then it is the replacement requirement id, or `none` when there is no replacement requirement.
 - **Statement** is one observable behavior.
 - **Verification** says how an observer would check it. It does not name an implementation.
 - **Analysis** is the supporting analysis document.
@@ -109,7 +111,7 @@ The spec agent does not edit `analysis/`, `.cursor/docs/`, or `source/`. The par
 
 Apply a modern requirement only when `spec/modern-requirements.md` contains it. Each entry has an id such as `MOD-001`, the behavior it allows, and the original behavior it replaces.
 
-Cite that id on every requirement whose statement differs from the original game because of it. Also keep a requirement for the original behavior, with status `superseded` and the replacement id, unless the approved entry says not to retain it.
+Cite that id on every requirement whose statement differs from the original game because of it. Also keep a requirement for the original behavior, with status `superseded` and `Superseded by` set to the replacement id, unless the approved entry says not to retain it.
 
 ## Handoff
 

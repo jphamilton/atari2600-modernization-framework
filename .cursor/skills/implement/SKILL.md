@@ -9,16 +9,21 @@ Orchestrate one story. Do not write the C# port, tests, or a review in this chat
 
 ## Before delegating
 
+At the start of every turn, read the files below and run the Impact scan before selecting a story, delegating, validating, or finishing.
+
 Read:
 
 1. `AGENTS.md`
-2. `stories/INDEX.md`
-3. `stories/implementation-state.md` when it exists
-4. The active story body in `stories/<slice>.md`
+2. `spec/INDEX.md`
+3. `stories/INDEX.md`
+4. `stories/implementation-state.md` when it exists
+5. The active story body in `stories/<slice>.md`, and any other story body the scan marks
 
-If the state file names an active story, continue that story. Otherwise take the lowest `STY-` id with status `ready` whose dependencies are satisfied. Compare ids by numeric value. A dependency of `none` is satisfied. Every other dependency must have status `done`. When a dependency is `superseded`, follow its replacement until the story is not superseded, and that story must be `done`.
+When any story is `needs-reassessment`, delegate `story` this turn. Pass every story id with that status and the requirement ids that are not `confirmed`. Do not choose another story. Do not validate or finish.
 
-If the user names a story and no story is active, use the named story when it is `ready` and its dependencies are satisfied. If a story is already active, continue that story.
+Otherwise, if the state file names an active story and that story is not `superseded`, continue that story. If the user names a story and no story is active, use the named story when it is `ready` and its dependencies are satisfied. If no story is active, or the active story is `superseded`, take the lowest `STY-` id with status `ready` whose dependencies are satisfied. Compare ids by numeric value.
+
+A dependency of `none` is satisfied. Any other dependency is satisfied only when that story is `done` and every requirement it cites is `confirmed`. `needs-reassessment` is not satisfied. When the dependency is `superseded`, read `Superseded by` in that story's body and follow it until the story is not superseded. `Superseded by: none` is not satisfied. The story that is not superseded must be `done`, and every requirement it cites must be `confirmed`.
 
 If no story qualifies, stop and name the blocker. Do not start verify.
 
@@ -34,13 +39,31 @@ When starting a story, set its status to `in-progress` in the story body and in 
 - Analyze note:
 ```
 
-The parent owns this file and those status fields. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting.
+The parent owns this file and those status fields, including the change to `needs-reassessment`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting.
+
+## Impact
+
+Run this scan before delegating, and again after a `completed` or `blocked` `spec` handoff, before the happy path. It is idempotent.
+
+Read `spec/INDEX.md` and `stories/INDEX.md`. A story is affected when any requirement it cites is missing, `provisional`, or `superseded`. When its status is `ready`, `in-progress`, or `done`, set `needs-reassessment` in the story body and in `stories/INDEX.md`. Do not write a replacement story. Report the affected requirement ids, the affected story ids, and that each affected story's implementation and acceptance tests must be reassessed.
+
+Discovery applies only this status change. It does not write `stories/implementation-state.md`.
+
+When this skill's scan changes a status, or any story is `needs-reassessment`:
+
+- Clear `Resume`.
+- Set `Next step` to `story`.
+- Keep the state file when a story is active. The active id remains until the story pass supersedes it.
+- When no state file exists, write one for the lowest `needs-reassessment` id with `Next step: story`. Do not set that story to `in-progress`.
+- Do not validate, finish, or delegate `code`, `test`, or `review`.
+
+The story agent clears `needs-reassessment` by superseding the story. `requirements_changed: yes` still routes `spec` to `story`. The scan is the authority when a requirement is no longer `confirmed` and no new id was allocated.
 
 ## One specialist per turn
 
 Delegate once. After the specialist returns, set `Next step` from the rules below, report the handoff, and stop. Do not start the next specialist.
 
-Pass the story id, the requirement ids it names, the finding text when a review routed here, and the files that specialist may read.
+Pass the story id, the requirement ids it names, the finding text when a review routed here, and the files that specialist may read. When delegating `story` for `needs-reassessment`, pass every story id with that status.
 
 When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate.
 
@@ -71,7 +94,7 @@ failure:
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. `id` and `evidence` are optional. `question` is set only for `needs-user`. `failure` is set only for `failed`.
 
-`analyze` sets `behavior_changed` to `yes` only when it wrote `analysis/` or `.cursor/docs/`. `spec` sets `requirements_changed` to `yes` when requirement ids were added or superseded. An open question is a blocker whose route is `analyze`. `story` sets `acceptance_changed` to `yes` when story ids were added or superseded or acceptance criteria changed, and sets `superseded_by` to the replacement id when the active story was superseded. `review` accepts with `completed` and no blockers. Each finding is a blocker and keeps its evidence.
+`analyze` sets `behavior_changed` to `yes` only when it wrote `analysis/` or `.cursor/docs/`. `spec` sets `requirements_changed` to `yes` when requirement ids were added or superseded. An open question is a blocker whose route is `analyze`. `story` sets `acceptance_changed` to `yes` when story ids were added or superseded or acceptance criteria changed, and sets `superseded_by` to the active story's replacement when that story was superseded. The parent re-reads both indexes after `story` and does not trust `superseded_by` alone when more than one story was reassessed. `review` accepts with `completed` and no blockers. Each finding is a blocker and keeps its evidence.
 
 `code`, `test`, and `review` set `story`. `analyze`, `spec`, and `story` set `slice`, and set `story` when this skill delegated a story.
 
@@ -80,6 +103,8 @@ The parent chooses the next step from `status` and the blocker routes. The speci
 ## Routing
 
 Apply the envelope before the happy path. A `completed` handoff with blockers is `blocked`.
+
+When the agent is `spec` and `status` is `completed` or `blocked`, run the Impact scan before the bullets below. When any story is `needs-reassessment`, clear `Resume`, set `Next step` to `story`, and stop. Do not apply this handoff's blocker route.
 
 - `needs-user` or `failed`: leave `Next step` unchanged. Stop and report `question` or `failure`.
 - `blocked`: do not take the happy path. Choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. Pass every blocker with that route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
@@ -95,7 +120,13 @@ On `completed` with no blockers:
 - `review` goes to `validate`.
 - `analyze` goes to `spec` when `behavior_changed` is `yes`. Otherwise it would go to `review`.
 - `spec` goes to `story` when `requirements_changed` is `yes`. Otherwise it would go to `review`.
-- `story` goes to `code` when `acceptance_changed` is `yes` or `superseded_by` names a story. When the active story was superseded, point the state file at the replacement and do not mark the old id `done`. Otherwise it would go to `review`.
+- `story` goes to `code` when `acceptance_changed` is `yes` or this pass superseded a story. Otherwise it would go to `review`.
+
+After a completed `story` handoff, re-read `spec/INDEX.md` and `stories/INDEX.md`. These checks override the `story` bullet above.
+
+- A story still `needs-reassessment` makes the handoff `failed`. Stop. Do not mark an id `done`.
+- Do not mark a `superseded` story `done`.
+- When the next step is `code`, select the story the state file will name. If the active story is still `in-progress`, every requirement it cites is `confirmed`, and its dependencies are satisfied, keep it. Otherwise take the lowest `ready` id whose dependencies are satisfied. A `superseded` story does not stay active, including when its replacement is waiting on dependencies. Point the state file at the selected story. When the selected story is `ready`, start it. When a different story is selected and the previous story is still `in-progress`, set the previous story back to `ready`. When no story qualifies, stop and name the blocker.
 
 When `analyze`, `spec`, or `story` would go to `review` and `Resume` is not empty, pop the head and go there instead. Keep `Resume` when the step above is downstream work and is not the head.
 
@@ -105,7 +136,7 @@ When a completed `code` or `test` agent's happy path is the head of `Resume`, po
 
 ## Validate
 
-Run this step only when `Next step` is `validate`. When `Resume` is not empty, stop and report the broken stack. Do not validate.
+Run this step only when `Next step` is `validate`. Run the Impact scan first. When it sets `Next step` to `story`, stop. When `Resume` is not empty, stop and report the broken stack. Do not validate.
 
 From the repository root, in order:
 
@@ -123,9 +154,11 @@ Stop after recording the next step.
 
 ## Finish
 
-Run this step only when `Next step` is `finish`.
+Run this step only when `Next step` is `finish`. Run the Impact scan first. When it sets `Next step` to `story`, stop. Do not mark the story `done`.
 
 When `Routed through analyze` is `yes`, confirm the corrected fact is in `analysis/` or `.cursor/docs/` and that both indexes were updated. When that lesson is missing, set the next step to `analyze` and stop. Do not write the lesson in this chat.
+
+Mark the story `done` only when every requirement it cites is still `confirmed`. When one is not, set `Next step` to `story` and stop. Do not mark it `done`.
 
 Then:
 
