@@ -22,7 +22,7 @@ Use confirmed requirements as the evidence. Do not read `source/` or `analysis/`
 
 - Write stories under `stories/<slice>.md` and update `stories/INDEX.md`.
 - Story only `confirmed` requirements. List `provisional` requirement ids as deferred, with their question ids.
-- Do not edit `spec/`, `analysis/`, `.cursor/docs/`, or `source/`.
+- Do not edit `spec/`, `analysis/`, `.cursor/docs/`, `source/`, or `discovery-state.md`.
 
 ## Handoff
 

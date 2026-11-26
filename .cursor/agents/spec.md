@@ -22,7 +22,7 @@ Use analysis as the evidence. Do not read `source/` to fill a gap. If this slice
 
 - Write requirements under `spec/requirements/` and update `spec/INDEX.md`.
 - Write gaps, assumptions, and conflicts to `spec/questions-for-analysis.md`.
-- Do not edit `analysis/`, `.cursor/docs/`, `source/`, or `spec/modern-requirements.md`.
+- Do not edit `analysis/`, `.cursor/docs/`, `source/`, `spec/modern-requirements.md`, or `discovery-state.md`.
 
 ## Handoff
 

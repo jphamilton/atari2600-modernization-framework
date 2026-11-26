@@ -6,7 +6,7 @@ model: inherit
 
 # Analyze
 
-Reproduce the game's behavior in documentation. Do not emulate the Atari 2600, and do not translate the assembly line by line. Do not write the C# port.
+Reproduce the game's behavior in documentation. Do not emulate the Atari 2600, and do not translate the assembly line by line. Do not write the C# port. Do not edit `discovery-state.md`.
 
 ## Before writing
 
