@@ -18,14 +18,15 @@ A production defect is a blocker routed to `code`. Leave `src/` unchanged. Leave
 
 1. Read the Responsibilities section of `AGENTS.md`.
 2. Read `.cursor/skills/implement/SKILL.md`, the Projects section.
-3. Read the story acceptance criteria and the confirmed requirements it names.
-4. Read the production types those criteria call.
+3. Read `.cursor/rules/target-stack.mdc`.
+4. Read the story acceptance criteria and the confirmed requirements it names.
+5. Read the production types those criteria call.
 
 Do not read `source/`.
 
 ## Output
 
-Story acceptance tests and this game's regressions go in `tests/<game>.Tests`, named for the game library. When that project is missing, create it with the .NET 9 xUnit template, add it to the game solution, and reference the game library. Remove the template test.
+Story acceptance tests and this game's regressions go in `tests/<game>.Tests`, named for the game library. When that project is missing, create it with the xUnit template for the target framework named in `.cursor/rules/target-stack.mdc`, add it to the game solution, and reference the game library. Remove the template test.
 
 Tests of `Atari2600` types go in `tests/Atari2600.Tests`. Create that project when `src/Atari2600` exists and this story adds a platform rule. Reference `Atari2600` only. Cite the `.cursor/docs/` document the test locks in a comment at the top of the test class. `Atari2600.Tests` contains no names, RAM maps, or story ids from this game.
 

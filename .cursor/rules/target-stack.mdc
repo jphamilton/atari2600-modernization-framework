@@ -1,0 +1,17 @@
+---
+description: Target framework and game framework for this port
+alwaysApply: true
+---
+
+# Target stack
+
+This file is the only place that names the target framework and the game framework. Change the framework moniker here when moving to another .NET version. Do not hard-code a .NET version in agent or skill instructions.
+
+- Target framework: `net10.0`
+- Nullable reference types: enabled
+- Test template: xUnit
+- Game framework: MonoGame DesktopGL (`MonoGame.Framework.DesktopGL`)
+
+`src/<game>` and `src/Atari2600` are behavioral class libraries. They do not reference MonoGame until a story adds a host. Tests stay headless.
+
+Leave this rule unchanged during discovery, implementation, and verification.

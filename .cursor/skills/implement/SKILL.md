@@ -11,7 +11,7 @@ Delegate one specialist, record the next step, and stop.
 
 ## Before delegating
 
-At the start of every turn, read the files below and run the Impact scan before selecting a story, delegating, validating, or finishing.
+At the start of every turn, read the files below. Resolve a held finding, a held blocker, or `Next step: suspended` with Out-of-scope findings and Repeated blockers before any other action. When that resolution stops, stop. Otherwise run the Impact scan before selecting a story, delegating, validating, or finishing.
 
 Read:
 
@@ -51,6 +51,9 @@ When starting a story, set its status to `in-progress` in the story body and in 
 - Pending findings: none
 - Dispatched finding: none
 - Holding finding: none
+- Routed blockers: none
+- Dropped blockers: none
+- Holding blocker: none
 - Return to:
 ```
 
@@ -82,7 +85,7 @@ Delegate once. After the specialist returns, set `Next step` from the rules belo
 
 Pass the story id, the requirement ids it names, the finding text when a review routed here, the files that specialist may read, and any out-of-scope findings defined below whose route is that specialist. When `Validation failure` is set, pass it with the `review` delegation and do not classify it. When delegating `story` for `needs-reassessment`, pass every story id with that status. When delegating `review` for `needs-revalidation`, pass each changed predecessor id and its replacement id, as the selection rule describes.
 
-When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate.
+When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate. When `Next step` is `suspended`, stop and report. Do not delegate.
 
 ## Handoff envelope
 
@@ -138,20 +141,67 @@ After reading the envelope, before the happy path:
 
 1. When `Dispatched finding` is not `none` and `status` is `completed`, remove each pending bullet with the same route and summary. Set `Dispatched finding` to `none`.
 2. When `Dispatched finding` is not `none` and `status` is not `completed`, set `Dispatched finding` to `none`. When a blocker has the same route and summary as a pending bullet, remove that bullet. Leave every other pending bullet in place.
-3. Append every handoff finding to `Pending findings`. Skip a finding whose route and summary match a pending bullet. Do not store blockers. Do not store route `parent`.
+3. Append every handoff finding to `Pending findings`. Skip a finding whose route and summary match a pending bullet. Do not store blockers here. Repeated blockers records them. Do not store route `parent` as a finding.
 4. When a finding appended in step 3 has the same route and summary as a bullet removed in step 1, set `Holding finding` to that bullet.
 
 Findings do not change the blocker route or the happy path. Apply Routing, then apply the finish redirect at the end of that section. Discovery uses the holding check, the delegation pass, and steps 1–4. It does not use this finish redirect.
 
+## Repeated blockers
+
+This section is the escape for a blocker route that is no longer making progress. Discovery uses it too. A missing `Routed blockers`, `Dropped blockers`, or `Holding blocker` line means `none`.
+
+A blocker identity is one bullet, with no `|` inside `summary` or `evidence`. Keep `summary` and `evidence` on that one line:
+
+`- route: analyze | id: | summary: ... | evidence: ...`
+
+`id` may be empty. Implement review may use route `parent`. Each list holds one bullet per identity. `none` means the list is empty. `Holding blocker` is one bullet or `none`.
+
+The same blocker is the same `route` and `summary` when the evidence is not materially different. Evidence is materially different when it adds or removes a fact, a path, a requirement id, a story id, or a symptom. Restating those facts is the same evidence. Timestamps and repeated diagnostics in command output are the same evidence.
+
+A material artifact change clears `Routed blockers` and `Dropped blockers`. It leaves `Holding blocker` as it is. Any of these is a material artifact change:
+
+- `behavior_changed` is `yes`
+- `requirements_changed` is `yes`
+- `acceptance_changed` is `yes`
+- `files_changed` lists a file
+- validate records a pass, or a failure whose text is materially different from the stored `Validation failure`
+
+Clear the lists when the envelope is read, before choosing a route. Validate compares the new failure text before it overwrites `Validation failure`. When that line is set, compare with it. When it is empty, compare with the evidence of a `Routed blockers` bullet that has the same failure summary. The same evidence is not a material artifact change. The first failure, with an empty line and no such bullet, is a new route.
+
+When `Holding blocker` is not `none`, stop before selecting a story, delegating, validating, or finishing. Report that blocker and ask whether to dispatch it again or drop it.
+
+- Dispatch only when the user explicitly says to dispatch that blocker. Remove it from `Holding blocker`, `Routed blockers`, and `Dropped blockers`. A validate identity uses its route as `Next step` and applies the validate status change. Any other implement blocker applies the route effects in Routing, using the current `Next step` as the blocked agent when that name is `code`, `test`, or `review`. Discovery sets `Next step` to the route and does not apply those implement effects. Route `parent` sets `Next step` to `validate`. Then continue this turn from Before delegating. The one-specialist stop applies to a specialist who just returned, so this user turn still delegates, validates, or finishes.
+- Drop only when the user explicitly says to drop that blocker. Clear `Holding blocker`, remove the matching routed bullet, append the identity to `Dropped blockers`, set `Next step` to `suspended`, and stop. The story or slice stays unfinished.
+
+When `Next step` is `suspended`, stop and report `Dropped blockers`. Dispatch a dropped blocker with the same dispatch rule. Naming a step is an explicit user instruction: implement accepts `analyze`, `spec`, `story`, `code`, `test`, `review`, `validate`, or `finish`; discovery accepts `analyze`, `spec`, or `story`. Naming the held route dispatches it. Naming another step clears `Holding blocker`, leaves `Dropped blockers` in place, sets `Next step` to that name, and continues this turn.
+
+Apply the following to one candidate after the material-change clear:
+
+- `dropped` when `Dropped blockers` already holds that blocker. Skip it.
+- `suspended` when `Routed blockers` already holds that blocker. Set `Holding blocker` to the stored bullet. Leave `Next step`, `Resume`, revisions, and story status unchanged. Stop and ask.
+- `route` otherwise. When `Routed blockers` holds the same route and summary and the evidence is materially different, replace that bullet. Otherwise append the identity. The caller then applies the route effects.
+
+When every candidate is `dropped`, set `Next step` to `suspended` and stop.
+
+Validate builds a candidate before it changes `Next step` from a failure:
+
+- A missing solution or a format failure: route `code`, summary `format failure`.
+- A build failure whose error paths are all under `tests/`: route `review`, summary `test build failure`.
+- Any other build failure: route `code`, summary `build failure`.
+- A test failure: route `review`, summary `test failure`.
+
+The evidence is the text that step would store in `Validation failure`. A `route` result then applies the validate assignments below. A pass clears `Validation failure` and both lists, then sets the next step to `finish`.
+
 ## Routing
 
-Apply the envelope before the happy path. A `completed` handoff with blockers is `blocked`.
+Apply the envelope before the happy path. Clear `Routed blockers` and `Dropped blockers` when the handoff is a material artifact change. A `completed` handoff with blockers is `blocked`.
 
 When the agent is `spec` and `status` is `completed` or `blocked`, run the Impact scan before the bullets below. When any story is `needs-reassessment`, clear `Resume`, set `Next step` to `story`, and stop. Do not apply this handoff's blocker route.
 
 - `needs-user` or `failed`: leave `Next step` unchanged. Stop and report `question` or `failure`.
-- `blocked`: do not take the happy path. When the blocked agent is `review`, clear `Validation failure`. When any blocker route is `parent`, set `Next step` to `validate` and stop. Do not delegate. Do not push `Resume`. Report the summary. Only `review` may use route `parent`. When no blocker route is `parent`, choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. When the blocked agent is `review`, the story is `needs-revalidation`, and that route is `code` or `test`, set the story to `in-progress` in the story body and in `stories/INDEX.md`. The implementation or tests no longer meet its still-confirmed requirements. When that route is `story`, set the story to `needs-reassessment`. Acceptance no longer matches those requirements, and the story agent supersedes `needs-reassessment` only. Pass every blocker with the chosen route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
-- When `code` or `test` is blocked, prepend that agent to `Resume` unless it is already the head. Then set `Next step` to the route.
+- `blocked`: do not take the happy path. Order candidates with route `parent` first, then `analyze`, `spec`, `story`, `code`, and `test`. Only `review` may use route `parent`. Apply Repeated blockers to the earliest candidate, then to the next earliest while the result is `dropped`. A `suspended` result stops before any route effect. When every candidate is `dropped`, follow Repeated blockers and stop.
+- A `route` result for `parent` sets `Next step` to `validate`. Do not push `Resume`. Do not clear `Validation failure`. Report the summary and stop.
+- A `route` result for any other route applies the rest of these effects. When the blocked agent is `review`, clear `Validation failure`. When the blocked agent is `review`, the story is `needs-revalidation`, and the route is `code` or `test`, set the story to `in-progress` in the story body and in `stories/INDEX.md`. The implementation or tests no longer meet its still-confirmed requirements. When the route is `story`, set the story to `needs-reassessment`. Acceptance no longer matches those requirements, and the story agent supersedes `needs-reassessment` only. Pass every blocker with the chosen route. When the route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`. When the blocked agent is `code` or `test`, prepend that agent to `Resume` unless it is already the head. Then set `Next step` to the route.
 - Do not prepend `review`. A validation classification does not push `review` onto `Resume`. Review defects return toward review through the rules below. Leave `Resume` unchanged. After `code` or `test` completes, the happy path returns through `review` and `validate`, and `Resume` is empty entering that review.
 
 Pop the head of `Resume` when the step you would take is that name.
@@ -189,14 +239,14 @@ From the repository root, in order:
 2. `dotnet build`
 3. `dotnet test`
 
-Record pass or failure. Leave an `in-progress` story `in-progress`. Leave a `needs-revalidation` story `needs-revalidation`. Do not classify a failure in this chat.
+Record pass or failure. Leave an `in-progress` story `in-progress`. Leave a `needs-revalidation` story `needs-revalidation`. Do not classify a failure in this chat. Apply Repeated blockers to a failure before changing `Next step`. Store the failure text in `Validation failure` only when the result is `route`. The assignments below apply only on `route`.
 
 - A missing solution or a format failure sets the next step to `code`.
-- A build failure whose error paths are all under `tests/` records those paths and messages in `Validation failure` and sets the next step to `review`.
+- A build failure whose error paths are all under `tests/` sets the next step to `review`.
 - Any other build failure sets the next step to `code`.
 - When the story is `needs-revalidation` and this step sets the next step to `code`, set the story to `in-progress` in the story body and in `stories/INDEX.md`.
-- A test failure records the failing test names and assertion messages in `Validation failure` and sets the next step to `review`.
-- All three passing clears `Validation failure` and sets the next step to `finish`.
+- A test failure sets the next step to `review`.
+- All three passing clears `Validation failure`, `Routed blockers`, and `Dropped blockers`, and sets the next step to `finish`.
 
 Stop after recording the next step.
 
@@ -224,4 +274,4 @@ Game behavior lives in `src/<game>/`. Story acceptance tests and this game's reg
 
 `src/Atari2600` and `tests/Atari2600.Tests` follow the same portability rule as `.cursor/docs/`: they can be copied to another port unchanged. They hold shared observable platform rules that game code calls. `Atari2600` does not reference the game library. Create both projects only on the story that extracts that platform behavior, and only when a platform document already describes it. A regression of this game stays in the game test project.
 
-Target .NET 9. Keep nullable reference types enabled. Add projects to the solution at the repository root, named for the game library.
+Follow `.cursor/rules/target-stack.mdc` for the target framework, nullable reference types, the test template, and the game framework. Add projects to the solution at the repository root, named for the game library.

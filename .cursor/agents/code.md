@@ -20,18 +20,19 @@ Hardware or 6502 knowledge, including undocumented platform behavior, routes to 
 
 1. Read the Responsibilities section of `AGENTS.md`.
 2. Read `.cursor/skills/implement/SKILL.md`, the Projects section.
-3. Read the story body and `stories/INDEX.md`.
-4. Read the confirmed requirements named by the story. Read `spec/modern-requirements.md` when the story cites it.
+3. Read `.cursor/rules/target-stack.mdc`.
+4. Read the story body and `stories/INDEX.md`.
+5. Read the confirmed requirements named by the story. Read `spec/modern-requirements.md` when the story cites it.
 
 Do not read `source/`.
 
 ## Output
 
-Game behavior goes in `src/<game>/`. The project name comes from the story outcome. When a game library already exists, use it. When the story does not name one, stop with status `needs-user`. Do not take the name from the repository folder. When the solution or that library is missing, create it with the .NET 9 SDK and add it to the game solution. Remove the template `Class1.cs`.
+Game behavior goes in `src/<game>/`. The project name comes from the story outcome. When a game library already exists, use it. When the story does not name one, stop with status `needs-user`. Do not take the name from the repository folder. When the solution or that library is missing, create it for the target framework named in `.cursor/rules/target-stack.mdc` and add it to the game solution. Remove the template `Class1.cs`.
 
 Shared platform behavior goes in `src/Atari2600` only when this story extracts a rule that another port would call, and a document in `.cursor/docs/` already describes that rule. Otherwise end `blocked` with route `analyze` and do not create `Atari2600`. The game library may reference `Atari2600`. `Atari2600` does not reference the game library, and it contains no names, RAM maps, or story ids from this game.
 
-Keep nullable reference types enabled.
+Keep nullable reference types as `.cursor/rules/target-stack.mdc` states.
 
 Do not edit tests, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, story status, or `stories/implementation-state.md`.
 

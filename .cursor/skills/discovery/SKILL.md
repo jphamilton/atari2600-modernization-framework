@@ -21,6 +21,8 @@ Read:
 
 While `discovery-state.md` exists, continue its slice even if the user names another slice.
 
+When `Holding finding` is not `none`, when `Holding blocker` is not `none`, or when `Next step` is `suspended`, follow Out-of-scope findings and Repeated blockers in `.cursor/skills/implement/SKILL.md` before any other action. When that resolution stops, stop.
+
 Apply the Impact status change before delegating. When a story that cites a requirement in this slice is `needs-reassessment`, set `Next step` to `story`. Pass those story ids and the requirement ids that are not `confirmed`. Report that each affected story's implementation and acceptance tests must be reassessed. While the file exists and no such story is `needs-reassessment`, delegate the recorded next step. `Next step` is the routing authority while the file exists.
 
 If the file does not exist, pick the slice. If the user names a slice, use that slice. Otherwise take the first slice in this order that is not finished: architecture, RAM, gameplay, timing, graphics/audio.
@@ -48,9 +50,12 @@ Set the fields in this order:
 - Pending findings: none
 - Dispatched finding: none
 - Holding finding: none
+- Routed blockers: none
+- Dropped blockers: none
+- Holding blocker: none
 ```
 
-The parent owns this file. Specialists do not edit it. Delete it when the slice is finished and `Pending findings` is `none`.
+The parent owns this file. Specialists do not edit it. Delete it when the slice is finished, `Pending findings` is `none`, `Holding blocker` is `none`, and `Next step` is not `suspended`.
 
 ## One specialist per turn
 
@@ -62,13 +67,13 @@ Pass the slice name, the files the specialist is allowed to read, and any pendin
 
 Read the fenced YAML envelope defined in `.cursor/skills/implement/SKILL.md`. Prose does not override it. A missing block or a missing `status` is `failed`. A `completed` handoff with blockers is `blocked`. This skill has no resume stack.
 
-Record, hold, and pass findings with the Out-of-scope findings procedure in `.cursor/skills/implement/SKILL.md`, including `Holding finding`. Discovery has no `Return to` and no finish redirect. A missing findings line in `discovery-state.md` means `none`.
+Record, hold, and pass findings with the Out-of-scope findings procedure in `.cursor/skills/implement/SKILL.md`, including `Holding finding`. Apply Repeated blockers from that skill, including the material-change clear, the hold check, and `suspended`. Discovery has no `Return to`, no finish redirect, and no validate step. A missing findings line or blocker line in `discovery-state.md` means `none`.
 
 When the agent is `spec` and `status` is `blocked`, apply the Impact status change before the `blocked` rule. When a story that cites a requirement in this slice is `needs-reassessment`, set `Next step` to `story` and stop. Pass those story ids. Do not apply this handoff's blocker route. Leave the specification revision unchanged.
 
 `failed` or `needs-user`: do not advance a revision. Do not change `Next step`. Stop and report `failure` or `question`.
 
-`blocked`: do not treat an unanswered pass as progress. Do not advance a revision unless `agent` is `analyze` and `behavior_changed` is `yes`. That write increments the analysis revision. A `spec` handoff that is blocked leaves the specification revision behind. The earliest blocker route of `analyze` or `spec` sets `Next step`. `analyze` is earlier than `spec`. An `analyze` handoff with `behavior_changed: no` and no `spec` blocker leaves the file unchanged, stops, and names those questions. When no blocker has route `analyze` or `spec`, leave `Next step` unchanged, stop, and name the blockers.
+`blocked`: do not treat an unanswered pass as progress. When no blocker has route `analyze` or `spec`, leave `Next step` unchanged, stop, and name the blockers. Otherwise those blockers are the candidates, and `analyze` is earlier than `spec`. Apply Repeated blockers to the earliest candidate, then to the next while the result is `dropped`. A `suspended` result stops before any revision or `Next step` change. When `agent` is `analyze` and `behavior_changed` is `no`, name those questions. When every candidate is `dropped`, follow Repeated blockers and stop. When the result is `route`, set `Next step` to that route. When `agent` is `analyze` and `behavior_changed` is `yes`, increment the analysis revision. A routed `spec` blocker leaves the specification revision unchanged.
 
 `completed`:
 
