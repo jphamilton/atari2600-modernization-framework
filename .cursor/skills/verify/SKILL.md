@@ -17,19 +17,22 @@ Read:
 4. `stories/INDEX.md`
 5. `.cursor/skills/verify/SKILL.md`
 
-Run `dotnet test` once from the repository root.
+Delete the generated `TestResults` directory, then run this once from the repository root:
 
-Pass the suite result defined in `VERIFY_INSTRUCTIONS.md`:
+`dotnet test --results-directory TestResults --logger trx`
 
-- `passed` when the suite ran and no test failed.
-- `failed` when the suite ran. Include each failing test name and assertion message.
-- `did not run` when no test project exists or the command could not execute. Include the reason.
+Do not set `LogFileName`. One shared file name is overwritten when more than one test assembly runs.
 
-A failing suite is still a result. Do not classify the failures. Do not start implement.
+Pass the run defined in `VERIFY_INSTRUCTIONS.md`:
+
+- `did not run`, and the reason, when the command cannot execute, the build fails, or it writes no `*.trx` file.
+- `ran`, the process exit code, and every `*.trx` path, when it writes at least one `*.trx` file. Pass those paths when the exit code is non-zero.
+
+Do not reduce the run to the names of failing tests. Do not classify the results. Do not start implement.
 
 ## One specialist per turn
 
-Delegate `verify` once. Pass the suite result and the files `VERIFY_INSTRUCTIONS.md` allows that agent to read.
+Delegate `verify` once. Pass the run and the files `VERIFY_INSTRUCTIONS.md` allows that agent to read. The specialist reads the TRX files and does not run `dotnet test`.
 
 After the specialist returns, report the handoff and stop. Do not start another specialist. Do not change story status. Do not route a blocker into analyze, spec, story, code, or test in this turn.
 

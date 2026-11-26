@@ -20,7 +20,7 @@ Read Responsibilities in `AGENTS.md`. Write only `verification/report.md`. Repor
 4. Read `stories/INDEX.md` and every `stories/<slice>.md` that exists.
 5. Read the game tests and, when it exists, `tests/Atari2600.Tests` for cited requirement ids.
 6. Read `analysis/INDEX.md` and the analysis documents it lists.
-7. Use the suite result in the delegation. Do not run `dotnet test`.
+7. Read every TRX file named in the delegation. Do not run `dotnet test`.
 
 Do not read `source/`.
 
