@@ -6,7 +6,7 @@ model: inherit
 
 # Analyze
 
-Reproduce the game's behavior in documentation. Do not emulate the Atari 2600, and do not translate the assembly line by line. Do not write the C# port. Do not edit `discovery-state.md`.
+Reproduce the game's behavior in documentation. Do not emulate the Atari 2600, and do not translate the assembly line by line. Do not write the C# port. Do not edit `discovery-state.md` or `stories/implementation-state.md`.
 
 ## Before writing
 
@@ -45,9 +45,23 @@ Do not attempt the whole game in one pass.
 
 ## Handoff
 
-End with:
+End with one fenced YAML block. Prose does not override it. Do not name the next agent.
 
-- slice completed
-- files touched
-- open questions
-- recommended next slice
+Set `behavior_changed` to `yes` only when this turn wrote `analysis/` or `.cursor/docs/`. Set `status` to `completed` with empty `blockers` when the requested analysis is done, including when spec still has to record a gap from what this turn wrote. Set `blocked` when this turn wrote nothing and the same questions are still open, or another gap stops the turn. Do not set `behavior_changed: yes` for a turn that wrote nothing. Set `needs-user` when `source/` is missing, and put the question in `question`. Set `failed` when execution fails, and put the reason in `failure`.
+
+```yaml
+agent: analyze
+story:
+slice: architecture
+status: completed
+files_changed: []
+blockers: []
+behavior_changed: yes
+requirements_changed:
+acceptance_changed:
+superseded_by:
+question:
+failure:
+```
+
+Set `story` when implement delegated a story. On `blocked` because the same questions are still open, each question is a blocker whose route is `analyze`, with the question id in `id`. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

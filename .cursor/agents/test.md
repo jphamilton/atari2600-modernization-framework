@@ -24,15 +24,33 @@ Tests of `Atari2600` types go in `tests/Atari2600.Tests`. Create that project wh
 
 A regression of this game stays in the game test project, including one that began as a platform misunderstanding.
 
-When an acceptance item cannot be asserted from the requirement, report the gap. Do not weaken the assertion and do not change production code.
+When an acceptance item cannot be asserted from the requirement, end `blocked`. Do not weaken the assertion and do not change production code.
 
 Do not edit `src/`, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, story status, or `stories/implementation-state.md`.
 
 ## Handoff
 
-End with:
+End with one fenced YAML block. Prose does not override it. Do not name the next agent.
 
-- story id
-- test files touched
-- acceptance items covered
-- gaps that blocked an assertion
+Set `status` to `completed` when every acceptance item is asserted. Set `blocked` when an assertion has no requirement, the production code does not implement the required behavior, or a gap belongs to analysis, spec, or story. List the files this turn changed. Set `needs-user` when the game library name cannot be determined, and put the question in `question`. Set `failed` when execution or tooling fails, and put the reason in `failure`.
+
+```yaml
+agent: test
+story: STY-007
+slice:
+status: blocked
+files_changed: []
+blockers:
+  - route: spec
+    id: REQ-012
+    summary: The acceptance item cannot be asserted from the requirement.
+    evidence:
+behavior_changed:
+requirements_changed:
+acceptance_changed:
+superseded_by:
+question:
+failure:
+```
+
+`route` is `analyze`, `spec`, `story`, `code`, or `test`. Use `code` when the production code does not implement a stated requirement. Leave the unused facts empty. When `status` is `completed`, leave `blockers` empty and name each covered acceptance item in the lines before the block.

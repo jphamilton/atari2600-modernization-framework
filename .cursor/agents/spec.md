@@ -16,14 +16,37 @@ Turn one analysis slice into observable behavioral requirements. Do not invent g
 
 ## Input
 
-Use analysis as the evidence. Do not read `source/` to fill a gap. If this slice has no analysis yet, stop and write one question for the missing slice.
+Use analysis as the evidence. Do not read `source/` to fill a gap. If this slice has no analysis yet, write one question for the missing slice and end `blocked` with route `analyze`.
 
 ## Output
 
 - Write requirements under `spec/requirements/` and update `spec/INDEX.md`.
 - Write gaps, assumptions, and conflicts to `spec/questions-for-analysis.md`.
-- Do not edit `analysis/`, `.cursor/docs/`, `source/`, `spec/modern-requirements.md`, or `discovery-state.md`.
+- Do not edit `analysis/`, `.cursor/docs/`, `source/`, `spec/modern-requirements.md`, `discovery-state.md`, or `stories/implementation-state.md`.
 
 ## Handoff
 
-End with the slice specified, requirement ids added or superseded, open question ids, and whether `/analyze` should run before the next spec pass.
+End with one fenced YAML block. Prose does not override it. Do not name the next agent.
+
+Set `requirements_changed` to `yes` when requirement ids were added or superseded. Set `status` to `completed` when no question for this slice remains open. Set `blocked` when a question remains open or this slice has no analysis yet. Each open question is a blocker whose route is `analyze`, with the question id in `id`. Set `needs-user` when a human decision is required, and put the question in `question`. Set `failed` when execution fails, and put the reason in `failure`.
+
+```yaml
+agent: spec
+story:
+slice: architecture
+status: blocked
+files_changed: []
+blockers:
+  - route: analyze
+    id: Q-001
+    summary: The requirement has no analysis evidence.
+    evidence:
+behavior_changed:
+requirements_changed: no
+acceptance_changed:
+superseded_by:
+question:
+failure:
+```
+
+Set `story` when implement delegated a story. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

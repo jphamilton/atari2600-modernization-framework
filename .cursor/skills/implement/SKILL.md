@@ -29,11 +29,12 @@ When starting a story, set its status to `in-progress` in the story body and in 
 
 - Story: STY-001
 - Next step: code
+- Resume:
 - Routed through analyze: no
 - Analyze note:
 ```
 
-The parent owns this file and those status fields. Specialists do not edit them.
+The parent owns this file and those status fields. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting.
 
 ## One specialist per turn
 
@@ -43,26 +44,70 @@ Pass the story id, the requirement ids it names, the finding text when a review 
 
 When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate.
 
+## Handoff envelope
+
+Read the fenced YAML block at the end of the specialist reply. Prose does not override it. A missing block or a missing `status` is `failed`.
+
+`status` is `completed`, `blocked`, `needs-user`, or `failed`.
+
+```yaml
+agent: code
+story: STY-007
+slice:
+status: blocked
+files_changed: []
+blockers:
+  - route: spec
+    id: REQ-012
+    summary: Player movement boundary is undefined.
+    evidence:
+behavior_changed:
+requirements_changed:
+acceptance_changed:
+superseded_by:
+question:
+failure:
+```
+
+`route` is `analyze`, `spec`, `story`, `code`, or `test`. `id` and `evidence` are optional. `question` is set only for `needs-user`. `failure` is set only for `failed`.
+
+`analyze` sets `behavior_changed` to `yes` only when it wrote `analysis/` or `.cursor/docs/`. `spec` sets `requirements_changed` to `yes` when requirement ids were added or superseded. An open question is a blocker whose route is `analyze`. `story` sets `acceptance_changed` to `yes` when story ids were added or superseded or acceptance criteria changed, and sets `superseded_by` to the replacement id when the active story was superseded. `review` accepts with `completed` and no blockers. Each finding is a blocker and keeps its evidence.
+
+`code`, `test`, and `review` set `story`. `analyze`, `spec`, and `story` set `slice`, and set `story` when this skill delegated a story.
+
+The parent chooses the next step from `status` and the blocker routes. The specialist does not name it.
+
 ## Routing
 
-- After `code`, next step is `test`.
-- After `test`, next step is `review`.
-- After `review` accepts, next step is `validate`.
-- After `review` returns findings, choose the earliest route in this order: `analyze`, `spec`, `story`, `code`, `test`. Pass every finding with that route.
+Apply the envelope before the happy path. A `completed` handoff with blockers is `blocked`.
 
-A finding that analysis misunderstood the 6502 or the hardware routes to `analyze`. Do not send that finding to `code`. When the next step becomes `analyze`, set `Routed through analyze` to `yes` and copy the finding summary into `Analyze note`.
+- `needs-user` or `failed`: leave `Next step` unchanged. Stop and report `question` or `failure`.
+- `blocked`: do not take the happy path. Choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. Pass every blocker with that route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
+- When `code` or `test` is blocked, prepend that agent to `Resume` unless it is already the head. Then set `Next step` to the route.
+- Do not prepend `review`. Review findings return toward review through the rules below. Leave `Resume` unchanged.
 
-- After `analyze`, go to `spec` when the documented observable behavior changed. Go to `review` when the handoff says the documented behavior was already correct.
-- After `spec`, go to `analyze` when it leaves an open question. Go to `story` when requirement ids were added or superseded. Go to `review` when requirements are unchanged.
-- After `story`, go to `code` when story ids were added or superseded or acceptance changed. If the active story was superseded, point the state file at the replacement and do not mark the old id `done`. Go to `review` when stories are unchanged.
+Pop the head of `Resume` when the step you would take is that name.
 
-Returning to `code` continues to `test`, then `review`. Returning only to `test` continues to `review`.
+On `completed` with no blockers:
 
-Ask `analyze` whether the documented observable behavior changed. Ask `spec` whether requirement ids changed and whether a question is still open. Ask `story` whether acceptance changed and whether the active id was superseded.
+- `code` goes to `test`.
+- `test` goes to `review`.
+- `review` goes to `validate`.
+- `analyze` goes to `spec` when `behavior_changed` is `yes`. Otherwise it would go to `review`.
+- `spec` goes to `story` when `requirements_changed` is `yes`. Otherwise it would go to `review`.
+- `story` goes to `code` when `acceptance_changed` is `yes` or `superseded_by` names a story. When the active story was superseded, point the state file at the replacement and do not mark the old id `done`. Otherwise it would go to `review`.
+
+When `analyze`, `spec`, or `story` would go to `review` and `Resume` is not empty, pop the head and go there instead. Keep `Resume` when the step above is downstream work and is not the head.
+
+When a completed `code` or `test` agent's happy path is the head of `Resume`, pop it and take that step.
+
+`Resume` is empty before `review` or `validate`. When it is not, stop and report the broken stack. Do not review and do not validate.
 
 ## Validate
 
-Run this step only when `Next step` is `validate`. From the repository root, in order:
+Run this step only when `Next step` is `validate`. When `Resume` is not empty, stop and report the broken stack. Do not validate.
+
+From the repository root, in order:
 
 1. `dotnet format`
 2. `dotnet build`

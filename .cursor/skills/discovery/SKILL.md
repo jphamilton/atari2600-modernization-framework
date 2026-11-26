@@ -54,6 +54,14 @@ Pass the slice name and the files the specialist is allowed to read. Do not star
 
 ## Routing
 
-- After `analyze`, if it wrote analysis or platform docs, increment the analysis revision and set the next step to `spec`, including when requirements or stories already exist. If it wrote nothing and the same questions are still open, do not bump the revision. Leave the file unchanged, stop, and name those questions.
-- After `spec`, if it leaves an open question for this slice, leave the specification revision behind and set the next step to `analyze`. Otherwise set the specification revision equal to the analysis revision. Then set the next step to `story` when requirement ids were added or superseded, or any confirmed requirement is still unstoried. When no open question remains and nothing remains to story, delete the file and name the next slice.
-- After `story`, leave the revisions unchanged. If the handoff says analyze should run, set the next step to `analyze`. If it says spec should run and does not say analyze, set the next step to `spec`. If the handoff does not send the slice back and a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. If the handoff does not send the slice back and every confirmed requirement is storied or recorded as not storied, delete the file and name the next slice.
+Read the fenced YAML envelope defined in `.cursor/skills/implement/SKILL.md`. Prose does not override it. A missing block or a missing `status` is `failed`. A `completed` handoff with blockers is `blocked`. This skill has no resume stack.
+
+`failed` or `needs-user`: do not advance a revision. Do not change `Next step`. Stop and report `failure` or `question`.
+
+`blocked`: do not treat an unanswered pass as progress. Do not advance a revision unless `agent` is `analyze` and `behavior_changed` is `yes`. That write increments the analysis revision. A `spec` handoff that is blocked leaves the specification revision behind. The earliest blocker route of `analyze` or `spec` sets `Next step`. `analyze` is earlier than `spec`. An `analyze` handoff with `behavior_changed: no` and no `spec` blocker leaves the file unchanged, stops, and names those questions. When no blocker has route `analyze` or `spec`, leave `Next step` unchanged, stop, and name the blockers.
+
+`completed`:
+
+- After `analyze`, if `behavior_changed` is `yes`, increment the analysis revision and set the next step to `spec`, including when requirements or stories already exist. If `behavior_changed` is `no`, do not bump the revision. Set the next step to `spec`.
+- After `spec`, set the specification revision equal to the analysis revision. Then set the next step to `story` when `requirements_changed` is `yes`, or any confirmed requirement is still unstoried. When no requirement remains to story, delete the file and name the next slice.
+- After `story`, leave the revisions unchanged. When a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. When every confirmed requirement is storied or recorded as not storied, delete the file and name the next slice.

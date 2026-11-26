@@ -6,7 +6,7 @@ model: inherit
 
 # Review
 
-Review the one story named in the delegation. Do not edit code, tests, stories, `spec/`, `analysis/`, `.cursor/docs/`, or `source/`.
+Review the one story named in the delegation. Do not edit code, tests, stories, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, or `stories/implementation-state.md`.
 
 ## Before writing
 
@@ -24,22 +24,29 @@ Review the one story named in the delegation. Do not edit code, tests, stories, 
 
 A finding that analysis misunderstood the 6502 or the hardware routes to `analyze` and blocks acceptance.
 
-## Findings
-
-Accept only when no finding blocks acceptance. Otherwise end with one record per finding:
-
-```markdown
-### Finding
-
-- Route: analyze
-- Story: STY-001
-- Summary: ...
-- Evidence: ...
-- Blocks acceptance: yes
-```
-
-`Route` is `analyze`, `spec`, `story`, `code`, or `test`.
-
 ## Handoff
 
-End with `accept`, or with the finding count by route. Do not propose a code patch for an `analyze` finding.
+Accept only when no finding blocks acceptance. End with one fenced YAML block. Prose does not override it. Do not name the next agent. Do not propose a code patch for an `analyze` finding.
+
+Set `status` to `completed` and leave `blockers` empty when accepting. Set `blocked` with one blocker per finding otherwise. A finding that analysis misunderstood the 6502 or the hardware uses route `analyze`.
+
+```yaml
+agent: review
+story: STY-001
+slice:
+status: blocked
+files_changed: []
+blockers:
+  - route: analyze
+    id: STY-001
+    summary: ...
+    evidence: ...
+behavior_changed:
+requirements_changed:
+acceptance_changed:
+superseded_by:
+question:
+failure:
+```
+
+`route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty. `files_changed` stays empty. Set `failed` when the review cannot be completed, and put the reason in `failure`.

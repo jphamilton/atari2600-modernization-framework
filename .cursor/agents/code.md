@@ -18,9 +18,9 @@ Do not read `source/`.
 
 ## Output
 
-Game behavior goes in `src/<game>/`. The project name comes from the story outcome. When a game library already exists, use it. When the story does not name one, stop and ask. Do not take the name from the repository folder. When the solution or that library is missing, create it with the .NET 9 SDK and add it to the game solution. Remove the template `Class1.cs`.
+Game behavior goes in `src/<game>/`. The project name comes from the story outcome. When a game library already exists, use it. When the story does not name one, stop with status `needs-user`. Do not take the name from the repository folder. When the solution or that library is missing, create it with the .NET 9 SDK and add it to the game solution. Remove the template `Class1.cs`.
 
-Shared platform behavior goes in `src/Atari2600` only when this story extracts a rule that another port would call, and a document in `.cursor/docs/` already describes that rule. Otherwise report the gap and do not create `Atari2600`. The game library may reference `Atari2600`. `Atari2600` does not reference the game library, and it contains no names, RAM maps, or story ids from this game.
+Shared platform behavior goes in `src/Atari2600` only when this story extracts a rule that another port would call, and a document in `.cursor/docs/` already describes that rule. Otherwise end `blocked` with route `analyze` and do not create `Atari2600`. The game library may reference `Atari2600`. `Atari2600` does not reference the game library, and it contains no names, RAM maps, or story ids from this game.
 
 Keep nullable reference types enabled.
 
@@ -28,9 +28,27 @@ Do not edit tests, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, story statu
 
 ## Handoff
 
-End with:
+End with one fenced YAML block. Prose does not override it. Do not name the next agent.
 
-- story id
-- files touched
-- whether `Atari2600` was created
-- any gap that belongs to analysis, spec, or story
+Set `status` to `completed` when this story's implementation is finished. Set `blocked` when a gap belongs to analysis, spec, or story, including when `files_changed` lists files. Set `needs-user` when the story does not name a project and no game library exists, and put the question in `question`. Set `failed` when execution or tooling fails, and put the reason in `failure`.
+
+```yaml
+agent: code
+story: STY-007
+slice:
+status: blocked
+files_changed: []
+blockers:
+  - route: spec
+    id: REQ-012
+    summary: Player movement boundary is undefined.
+    evidence:
+behavior_changed:
+requirements_changed:
+acceptance_changed:
+superseded_by:
+question:
+failure:
+```
+
+`route` is `analyze`, `spec`, `story`, `code`, or `test`. A 6502 or hardware gap uses `analyze`. Leave the unused facts empty. `blocked` still lists every file this turn changed.
