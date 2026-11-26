@@ -30,7 +30,8 @@ Use confirmed requirements as the evidence. Do not read `source/` or `analysis/`
 - Write stories under `stories/<slice>.md` and update `stories/INDEX.md`.
 - Story only `confirmed` requirements. List `provisional` requirement ids as deferred, with their question ids.
 - Resolve every `needs-reassessment` story the parent names, and every `needs-reassessment` story that cites a requirement from this slice. Supersede each one. Do not leave it `needs-reassessment`, `ready`, `in-progress`, or `done`.
-- Do not edit `spec/`, `analysis/`, `.cursor/docs/`, `source/`, `discovery-state.md`, or `stories/implementation-state.md`. Do not set `needs-reassessment`, `in-progress`, or `done`.
+- Do not set, clear, or supersede a `needs-revalidation` story. Leave it for implement.
+- Do not edit `spec/`, `analysis/`, `.cursor/docs/`, `source/`, `discovery-state.md`, or `stories/implementation-state.md`. Do not set `needs-reassessment`, `needs-revalidation`, `in-progress`, or `done`.
 
 ## Handoff
 

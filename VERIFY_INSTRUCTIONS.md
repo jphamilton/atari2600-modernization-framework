@@ -41,10 +41,10 @@ Apply the first matching class. Each requirement in the denominator has one row.
 The story cell lists every story that cites the requirement and is not `superseded`, comma-separated. Use `None` when no such story exists.
 
 1. **Blocked by analysis.** Status is `provisional`, or an open question in `spec/questions-for-analysis.md` names this id after `blocks`. Verification cell: `Blocked`.
-2. **Not implemented.** Status is `confirmed`, and either any citing story is `needs-reassessment`, or no citing story is `done` or `in-progress`. A `needs-reassessment` story does not count as verified. Verification cell: `Missing`.
+2. **Not implemented.** Status is `confirmed`, and either any citing story is `needs-reassessment` or `needs-revalidation`, or no citing story is `done` or `in-progress`. A `needs-reassessment` or `needs-revalidation` story does not count as `done`. Verification cell: `Missing`.
 3. **Failed.** A test cites the id and the suite result says that test failed. Verification cell: `Failed`. This row counts as implemented, not verified.
 4. **Mismatch.** A test cites the id, no citing test failed, and a citing test does not assert that requirement's Verification text. Verification cell: `Mismatch`. This row counts as implemented, not verified.
-5. **Passed.** Status is `confirmed`, a `done` story cites the id, every test that cites the id passed, and at least one of those tests asserts the Verification text. Verification cell: `Passed`. This is the only verified row. An `in-progress` story cannot be Passed.
+5. **Passed.** Status is `confirmed`, a `done` story cites the id, every test that cites the id passed, and at least one of those tests asserts the Verification text. Verification cell: `Passed`. This is the only verified row. An `in-progress` or `needs-revalidation` story cannot be Passed.
 6. **Untested.** A `done` or `in-progress` story cites the id, and no passing test cites the id. Verification cell: `Untested`. This row counts as implemented, not verified. A `done` story whose tests omit its requirement ids is Untested.
 
 When the suite did not run, do not use `Passed` or `Failed`. Judge `Mismatch` from the test text. Every other test-eligible row is `Untested`.

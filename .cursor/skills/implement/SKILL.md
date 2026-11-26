@@ -23,9 +23,17 @@ Read:
 
 When any story is `needs-reassessment`, delegate `story` this turn. Pass every story id with that status and the requirement ids that are not `confirmed`. Do not choose another story. Do not validate or finish.
 
-Otherwise, if the state file names an active story and that story is not `superseded`, continue that story. If the user names a story and no story is active, use the named story when it is `ready` and its dependencies are satisfied. If no story is active, or the active story is `superseded`, take the lowest `STY-` id with status `ready` whose dependencies are satisfied. Compare ids by numeric value.
+Otherwise, if the state file names an active story that is `in-progress`, every requirement it cites is `confirmed`, and its dependencies are satisfied, continue that story at its recorded next step. Do not interrupt it for `needs-revalidation`.
 
-A dependency of `none` is satisfied. Any other dependency is satisfied only when that story is `done` and every requirement it cites is `confirmed`. `needs-reassessment` is not satisfied. When the dependency is `superseded`, read `Superseded by` in that story's body and follow it until the story is not superseded. `Superseded by: none` is not satisfied. The story that is not superseded must be `done`, and every requirement it cites must be `confirmed`.
+Otherwise, if the active story is `needs-revalidation`, it is eligible for review, and its recorded next step is `validate` or `finish`, do that step. Do not delegate `review` again.
+
+Otherwise, before selecting a new `ready` story, take the lowest `needs-revalidation` id that is eligible for review. Compare ids by numeric value. Delegate `review`. Pass the story id, the requirement ids it cites, and each predecessor: follow `Depends on` through `Superseded by` and pass the predecessor id and the replacement id when `Superseded by` is not `none`. Do not set the story to `in-progress`. Point the state file at that story with `Next step: review`. When no state file exists, write one. When a different story was active and is still `in-progress`, set that previous story back to `ready`.
+
+A `needs-revalidation` story is eligible for review when every dependency, following `Superseded by`, is `done` and every requirement that story cites is `confirmed`, or the chain ends at `Superseded by: none`. It is not eligible while a followed story is `needs-reassessment`, `needs-revalidation`, `ready`, or `in-progress`. `Superseded by: none` still leaves the dependent `needs-revalidation`; there is no replacement story to hang the check on.
+
+Otherwise, if the state file names an active story, that story is not `superseded`, and it is not `needs-revalidation`, continue that story. If the user names a story and no story is active, use the named story when it is `ready` and its dependencies are satisfied. If no story is active, the active story is `superseded`, or the active story is `needs-revalidation` and it is not eligible for review, take the lowest `STY-` id with status `ready` whose dependencies are satisfied. Compare ids by numeric value. Leave the `needs-revalidation` story in that status.
+
+A dependency of `none` is satisfied. Any other dependency is satisfied only when that story is `done` and every requirement it cites is `confirmed`. `needs-reassessment` and `needs-revalidation` are not satisfied. When the dependency is `superseded`, read `Superseded by` in that story's body and follow it until the story is not superseded. `Superseded by: none` is not satisfied. The story that is not superseded must be `done`, and every requirement it cites must be `confirmed`.
 
 If no story qualifies, stop and name the blocker. Do not start verify.
 
@@ -46,7 +54,7 @@ When starting a story, set its status to `in-progress` in the story body and in 
 - Return to:
 ```
 
-The parent owns this file and those status fields, including the change to `needs-reassessment`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting. A missing `Validation failure` is empty.
+The parent owns this file and those status fields, including the change to `needs-reassessment` or `needs-revalidation`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting. A missing `Validation failure` is empty.
 
 ## Impact
 
@@ -54,9 +62,11 @@ Run this scan before delegating, and again after a `completed` or `blocked` `spe
 
 Read `spec/INDEX.md` and `stories/INDEX.md`. A story is affected when any requirement it cites is missing, `provisional`, or `superseded`. When its status is `ready`, `in-progress`, or `done`, set `needs-reassessment` in the story body and in `stories/INDEX.md`. Do not write a replacement story. Report the affected requirement ids, the affected story ids, and that each affected story's implementation and acceptance tests must be reassessed.
 
-Discovery applies only this status change. It does not write `stories/implementation-state.md`.
+Then find every other story whose `Depends on` names a `needs-reassessment` story or a `needs-revalidation` story. When the named id is `superseded`, follow `Superseded by` and treat a match on the followed id as a match. Repeat through the stories just matched. Use only declared `Depends on` edges. Do not infer coupling from code. When the dependent is `done` or `in-progress` and every requirement it cites is still `confirmed`, set `needs-revalidation` in the story body and in `stories/INDEX.md`. Leave `ready` and `superseded` stories unchanged. Do not supersede a `needs-revalidation` story, and do not send it to the story agent. Report each `needs-revalidation` id and the predecessor id that caused it.
 
-When this skill's scan changes a status, or any story is `needs-reassessment`:
+Discovery applies only these status changes. It does not write `stories/implementation-state.md`. It does not delegate `review`. `needs-revalidation` does not block finishing a slice.
+
+When this skill's scan marks a story `needs-reassessment`, or any story is `needs-reassessment`:
 
 - Clear `Resume`.
 - Set `Next step` to `story`.
@@ -64,13 +74,13 @@ When this skill's scan changes a status, or any story is `needs-reassessment`:
 - When no state file exists, write one for the lowest `needs-reassessment` id with `Next step: story`. Do not set that story to `in-progress`.
 - Do not validate, finish, or delegate `code`, `test`, or `review`.
 
-The story agent clears `needs-reassessment` by superseding the story. `requirements_changed: yes` still routes `spec` to `story`. The scan is the authority when a requirement is no longer `confirmed` and no new id was allocated.
+A scan that only marks `needs-revalidation` does not set `Next step` to `story`. The story agent clears `needs-reassessment` by superseding the story. It does not clear `needs-revalidation`. `requirements_changed: yes` still routes `spec` to `story`. The scan is the authority when a requirement is no longer `confirmed` and no new id was allocated. A `needs-revalidation` story keeps its id and its acceptance criteria until review accepts it and finish restores `done`.
 
 ## One specialist per turn
 
 Delegate once. After the specialist returns, set `Next step` from the rules below, report the handoff, and stop. Do not start the next specialist.
 
-Pass the story id, the requirement ids it names, the finding text when a review routed here, the files that specialist may read, and any out-of-scope findings defined below whose route is that specialist. When `Validation failure` is set, pass it with the `review` delegation and do not classify it. When delegating `story` for `needs-reassessment`, pass every story id with that status.
+Pass the story id, the requirement ids it names, the finding text when a review routed here, the files that specialist may read, and any out-of-scope findings defined below whose route is that specialist. When `Validation failure` is set, pass it with the `review` delegation and do not classify it. When delegating `story` for `needs-reassessment`, pass every story id with that status. When delegating `review` for `needs-revalidation`, pass each changed predecessor id and its replacement id, as the selection rule describes.
 
 When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate.
 
@@ -140,7 +150,7 @@ Apply the envelope before the happy path. A `completed` handoff with blockers is
 When the agent is `spec` and `status` is `completed` or `blocked`, run the Impact scan before the bullets below. When any story is `needs-reassessment`, clear `Resume`, set `Next step` to `story`, and stop. Do not apply this handoff's blocker route.
 
 - `needs-user` or `failed`: leave `Next step` unchanged. Stop and report `question` or `failure`.
-- `blocked`: do not take the happy path. When the blocked agent is `review`, clear `Validation failure`. When any blocker route is `parent`, set `Next step` to `validate` and stop. Do not delegate. Do not push `Resume`. Report the summary. Only `review` may use route `parent`. When no blocker route is `parent`, choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. Pass every blocker with that route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
+- `blocked`: do not take the happy path. When the blocked agent is `review`, clear `Validation failure`. When any blocker route is `parent`, set `Next step` to `validate` and stop. Do not delegate. Do not push `Resume`. Report the summary. Only `review` may use route `parent`. When no blocker route is `parent`, choose the earliest blocker route: `analyze`, `spec`, `story`, `code`, `test`. When the blocked agent is `review`, the story is `needs-revalidation`, and that route is `code` or `test`, set the story to `in-progress` in the story body and in `stories/INDEX.md`. The implementation or tests no longer meet its still-confirmed requirements. When that route is `story`, set the story to `needs-reassessment`. Acceptance no longer matches those requirements, and the story agent supersedes `needs-reassessment` only. Pass every blocker with the chosen route. When that route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. A 6502 or hardware misunderstanding routes to `analyze`. Do not send it to `code`.
 - When `code` or `test` is blocked, prepend that agent to `Resume` unless it is already the head. Then set `Next step` to the route.
 - Do not prepend `review`. A validation classification does not push `review` onto `Resume`. Review defects return toward review through the rules below. Leave `Resume` unchanged. After `code` or `test` completes, the happy path returns through `review` and `validate`, and `Resume` is empty entering that review.
 
@@ -159,7 +169,7 @@ After a completed `story` handoff, re-read `spec/INDEX.md` and `stories/INDEX.md
 
 - A story still `needs-reassessment` makes the handoff `failed`. Stop. Do not mark an id `done`.
 - Do not mark a `superseded` story `done`.
-- When the next step is `code`, select the story the state file will name. If the active story is still `in-progress`, every requirement it cites is `confirmed`, and its dependencies are satisfied, keep it. Otherwise take the lowest `ready` id whose dependencies are satisfied. A `superseded` story does not stay active, including when its replacement is waiting on dependencies. Point the state file at the selected story. When the selected story is `ready`, start it. When a different story is selected and the previous story is still `in-progress`, set the previous story back to `ready`. When no story qualifies, stop and name the blocker.
+- When the next step is `code`, select the story the state file will name. If the active story is still `in-progress`, every requirement it cites is `confirmed`, and its dependencies are satisfied, keep it. Otherwise, when a `needs-revalidation` story is eligible for review, set `Next step` to `review` for the lowest eligible id. Do not select it for `code`. Otherwise take the lowest `ready` id whose dependencies are satisfied. A `superseded` story does not stay active, including when its replacement is waiting on dependencies. A `needs-revalidation` story is not a `ready` candidate. Point the state file at the selected story. When the selected story is `ready`, start it. When a different story is selected and the previous story is still `in-progress`, set the previous story back to `ready`. Leave a previous `needs-revalidation` story in that status. When no story qualifies, stop and name the blocker.
 
 When `analyze`, `spec`, or `story` would go to `review` and `Resume` is not empty, pop the head and go there instead. When `Resume` is empty and `Return to` is `finish`, set `Next step` to `finish` instead. Keep `Resume` when the step above is downstream work and is not the head. Leave `Return to` as `finish` until the story is marked done.
 
@@ -179,11 +189,12 @@ From the repository root, in order:
 2. `dotnet build`
 3. `dotnet test`
 
-Record pass or failure. Leave the story `in-progress`. Do not classify a failure in this chat.
+Record pass or failure. Leave an `in-progress` story `in-progress`. Leave a `needs-revalidation` story `needs-revalidation`. Do not classify a failure in this chat.
 
 - A missing solution or a format failure sets the next step to `code`.
 - A build failure whose error paths are all under `tests/` records those paths and messages in `Validation failure` and sets the next step to `review`.
 - Any other build failure sets the next step to `code`.
+- When the story is `needs-revalidation` and this step sets the next step to `code`, set the story to `in-progress` in the story body and in `stories/INDEX.md`.
 - A test failure records the failing test names and assertion messages in `Validation failure` and sets the next step to `review`.
 - All three passing clears `Validation failure` and sets the next step to `finish`.
 
@@ -191,7 +202,7 @@ Stop after recording the next step.
 
 ## Finish
 
-Run this step only when `Next step` is `finish`. Run the Impact scan first. When it sets `Next step` to `story`, stop. Do not mark the story `done`.
+Run this step only when `Next step` is `finish`. Run the Impact scan first. When it sets `Next step` to `story`, stop. Do not mark the story `done`. When the scan sets this story to `needs-revalidation`, stop. Do not mark it `done`.
 
 When `Pending findings` is not `none`, set `Return to` to `finish`. When the first pending bullet matches `Holding finding`, stop and report that finding. Do not mark the story done. Otherwise set `Next step` to the route of the first pending bullet and stop. Do not mark the story done. Do not write the finding. The next turn delegates that specialist.
 
@@ -203,7 +214,7 @@ Then:
 
 - Set the story to `done` in the story body and in `stories/INDEX.md`.
 - Delete `stories/implementation-state.md`.
-- Report the story id and title, files changed, command results, requirement ids covered, outstanding issues, and the next ready story whose dependencies are now satisfied.
+- Report the story id and title, files changed, command results, requirement ids covered, outstanding issues, and the next story to review or start. Name the lowest eligible `needs-revalidation` story when one exists. Otherwise name the next `ready` story whose dependencies are now satisfied.
 
 ## Projects
 

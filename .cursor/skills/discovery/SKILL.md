@@ -5,7 +5,7 @@ description: Sequence Atari 2600 port discovery one slice at a time by delegatin
 
 # Discovery
 
-Orchestrate one slice. Do not analyze, specify, or write story content in this chat. Do not write the C# port. The parent may write `discovery-state.md`. It may also apply the Impact status change in `.cursor/skills/implement/SKILL.md`: set a story to `needs-reassessment` in the story body and in `stories/INDEX.md`. Do not write `stories/implementation-state.md`. Do not write a replacement story. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation.
+Orchestrate one slice. Do not analyze, specify, or write story content in this chat. Do not write the C# port. The parent may write `discovery-state.md`. It may also apply the Impact status change in `.cursor/skills/implement/SKILL.md`: set a story to `needs-reassessment` or `needs-revalidation` in the story body and in `stories/INDEX.md`. Do not write `stories/implementation-state.md`. Do not write a replacement story. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation.
 
 ## Before delegating
 
@@ -25,7 +25,7 @@ Apply the Impact status change before delegating. When a story that cites a requ
 
 If the file does not exist, pick the slice. If the user names a slice, use that slice. Otherwise take the first slice in this order that is not finished: architecture, RAM, gameplay, timing, graphics/audio.
 
-A finished slice has matching revisions, no open question for that slice, and every confirmed requirement either storied or recorded as not storied. Ignore `superseded` stories. A slice is not finished while any other story that cites its requirements is `needs-reassessment`, or cites a requirement that is not `confirmed`. An open question blocks the slice when it blocks a requirement in that slice, or when it blocks nothing and names the slice.
+A finished slice has matching revisions, no open question for that slice, and every confirmed requirement either storied or recorded as not storied. Ignore `superseded` stories. A slice is not finished while any other story that cites its requirements is `needs-reassessment`, or cites a requirement that is not `confirmed`. `needs-revalidation` does not block finishing a slice. An open question blocks the slice when it blocks a requirement in that slice, or when it blocks nothing and names the slice.
 
 Create `discovery-state.md` at the repository root only when no state file exists and the chosen slice is not finished. The revision fields are discovery pass counts written by the parent, not headers inside `analysis/` or `spec/`. The file does not notice hand-edits made outside discovery. A cold start with both analysis and a requirements file treats those revisions as equal. Only an analyze handoff that writes `analysis/` or `.cursor/docs/` advances the analysis revision. Do not copy open questions or a status into the file. The file's presence means the slice is in progress.
 

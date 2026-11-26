@@ -24,6 +24,8 @@ A wrong understanding of the assembly or the hardware is a blocker routed to `an
 
 ## Checks
 
+When the delegation names a changed predecessor, read that predecessor, its replacement when `Superseded by` is not `none`, and the confirmed requirements those stories cite. Review the dependent code and tests against the dependent's confirmed requirements and the predecessor's new confirmed requirements. When `Superseded by` is `none`, review the dependent against its own confirmed requirements without that predecessor. Route `story` only when the dependent's acceptance criteria do not match its confirmed requirements. A changed predecessor does not by itself make acceptance stale. Route `code` or `test` when the implementation or tests no longer meet the dependent's still-confirmed requirements.
+
 - Correctness: the code and tests satisfy the story's acceptance criteria and the requirement verification.
 - Architecture: the port reproduces observable behavior. It is not a console emulator and not a line-by-line translation.
 - Fidelity: observable behavior matches the linked analysis. When analysis and the requirements disagree, route the finding to `analyze` or `spec`. Do not choose a winner in code.
