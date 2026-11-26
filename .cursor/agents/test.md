@@ -24,6 +24,8 @@ Tests of `Atari2600` types go in `tests/Atari2600.Tests`. Create that project wh
 
 A regression of this game stays in the game test project, including one that began as a platform misunderstanding.
 
+Each game acceptance test cites the requirement ids it locks in a comment on the test method: `// Locks REQ-001.` Cite every requirement that test asserts. A test may cite more than one id. Do not cite a superseded requirement. `Atari2600.Tests` cites the platform document and does not cite game requirement ids.
+
 When an acceptance item cannot be asserted from the requirement, end `blocked`. Do not weaken the assertion and do not change production code.
 
 When a review finding says the assertion is wrong, change the test so it asserts the confirmed requirement and the acceptance criteria. Do not change the expected result to match production code that disagrees with them. When the production code disagrees with the requirement, end `blocked` with route `code`.
