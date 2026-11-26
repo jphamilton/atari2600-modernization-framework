@@ -1,0 +1,16 @@
+---
+description: Continuous Learning from defects and knowledge capture
+alwaysApply: true
+---
+
+# Learning From Defects
+
+When a defect is caused by an incorrect understanding of Atari 2600 hardware, 6502 assembly, or a porting technique:
+
+- Correct the implementation.
+- Correct any affected technical documentation.
+- Document the root cause and the correct interpretation in the relevant knowledge document.
+- Add a regression test when practical.
+- Record a reusable prevention strategy if the same mistake could occur in another game port.
+
+Do not merely fix the symptom in the current game.

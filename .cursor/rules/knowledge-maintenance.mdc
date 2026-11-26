@@ -1,0 +1,28 @@
+---
+description: Continuous Atari 2600 knowledge capture and documentation maintenance
+alwaysApply: true
+---
+
+# Continuous Knowledge Maintenance
+
+This project contributes to a reusable Atari 2600 game porting knowledge base.
+
+During analysis, implementation, testing and debugging:
+
+- Consult relevant existing documentation before performing work.
+- Capture meaningful reusable Atari 2600 knowledge in `.cursor/docs/`.
+- Capture game-specific discoveries in `analysis/`.
+- Update existing documents rather than creating redundant documentation.
+- Correct inaccurate documentation when new evidence is discovered.
+- Distinguish verified facts from assumptions.
+- Maintain documentation indexes and cross-references.
+- Maintain documentation routing instructions in `AGENTS.md`.
+- Preserve reusable lessons learned from defects and incorrect assumptions.
+
+Review documentation requirements before considering a task complete.
+
+Documentation updates are required when meaningful knowledge is discovered or existing knowledge is corrected. Do not make unnecessary documentation changes when no new knowledge has been acquired.
+
+Do not modify unrelated project rules or governing instructions.
+
+For detailed reverse-engineering and documentation standards, consult `ANALYSIS_INSTRUCTIONS.md`.
