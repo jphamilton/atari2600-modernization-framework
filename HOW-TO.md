@@ -364,6 +364,20 @@ Named only in `.cursor/rules/target-stack.mdc`:
 
 `src/Atari2600` does not reference the game library. Game regressions stay in the game test project.
 
+## DASM
+
+The timing slice counts real program counters, so it needs DASM. The folder `tools/dasm/` is already in the repository. The assembler and the two headers are not.
+
+From the repository root, run:
+
+```text
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\fetch-dasm.ps1
+```
+
+That downloads one pinned release and leaves `dasm.exe`, `vcs.h`, and `macro.h` side by side in `tools/dasm/`. You can place those three files there yourself instead. Listings and binaries written into that folder stay uncommitted.
+
+The assemble command and the cycle count are in `.cursor/docs/border-deadline.md`.
+
 ## Where the instructions live
 
 | You want the rule for | Read |
@@ -376,5 +390,6 @@ Named only in `.cursor/rules/target-stack.mdc`:
 | Defects fixed at the cause | `.cursor/rules/learning-from-defects.mdc` |
 | Knowledge that transfers to the next port | `.cursor/rules/knowledge-maintenance.mdc` |
 | Framework and test stack | `.cursor/rules/target-stack.mdc` |
+| DASM, the listing, and the border count | `.cursor/docs/border-deadline.md` |
 
 The skills are the procedure. This file is the map.

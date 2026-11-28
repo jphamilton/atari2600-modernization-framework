@@ -38,7 +38,7 @@ Set the fields in this order:
 - An open question blocks the slice: `analyze`. If analysis already exists, analysis revision is `1`. If a requirements file already exists, specification revision is `1`. Otherwise specification revision is `none`.
 - Analysis exists and the slice has no requirements file: `spec`, analysis revision `1`, specification revision `none`.
 - A `confirmed` requirement has no story and is not listed under `Not storied`: `story`, both revisions `1`. Provisional requirements do not schedule another story pass.
-- Otherwise the slice is done. Do not create the file. Name the next slice and stop.
+- Otherwise the slice is done. Do not create the file. Name the next slice, close with the Slice Completion Report, and stop.
 
 ```markdown
 # Discovery state
@@ -59,7 +59,7 @@ The parent owns this file. Specialists do not edit it. Delete it when the slice 
 
 ## One specialist per turn
 
-Delegate once. After the specialist returns, set `Next step` from the rules below, report the handoff, and stop. Do not start the next specialist.
+Delegate once. After the specialist returns, set `Next step` from the rules below, close with the Slice Completion Report in `.cursor/skills/implement/SKILL.md`, and stop. Do not start the next specialist.
 
 Pass the slice name, the files the specialist is allowed to read, and any pending findings whose route is that specialist. Do not start implement or verify.
 
@@ -67,18 +67,18 @@ Pass the slice name, the files the specialist is allowed to read, and any pendin
 
 Read the fenced YAML envelope defined in `.cursor/skills/implement/SKILL.md`. Prose does not override it. A missing block or a missing `status` is `failed`. A `completed` handoff with blockers is `blocked`. This skill has no resume stack.
 
-Record, hold, and pass findings with the Out-of-scope findings procedure in `.cursor/skills/implement/SKILL.md`, including `Holding finding`. Apply Repeated blockers from that skill, including the material-change clear, the hold check, and `suspended`. Discovery has no `Return to`, no finish redirect, and no validate step. A missing findings line or blocker line in `discovery-state.md` means `none`.
+Record, hold, and pass findings with the Out-of-scope findings procedure in `.cursor/skills/implement/SKILL.md`, including `Holding finding`. Apply the Friction procedure in that skill. Do not route friction. Apply Repeated blockers from that skill, including the material-change clear, the hold check, and `suspended`. Discovery has no `Return to`, no finish redirect, and no validate step. A missing findings line or blocker line in `discovery-state.md` means `none`.
 
-When the agent is `spec` and `status` is `blocked`, apply the Impact status change before the `blocked` rule. When a story that cites a requirement in this slice is `needs-reassessment`, set `Next step` to `story` and stop. Pass those story ids. Do not apply this handoff's blocker route. Leave the specification revision unchanged.
+When the agent is `spec` and `status` is `blocked`, apply the Impact status change before the `blocked` rule. When a story that cites a requirement in this slice is `needs-reassessment`, set `Next step` to `story`, close with the Slice Completion Report, and stop. Pass those story ids. Do not apply this handoff's blocker route. Leave the specification revision unchanged.
 
-`failed` or `needs-user`: do not advance a revision. Do not change `Next step`. Stop and report `failure` or `question`.
+`failed` or `needs-user`: do not advance a revision. Do not change `Next step`. Stop and close with the Slice Completion Report, including `failure` or `question`.
 
-`blocked`: do not treat an unanswered pass as progress. When no blocker has route `analyze` or `spec`, leave `Next step` unchanged, stop, and name the blockers. Otherwise those blockers are the candidates, and `analyze` is earlier than `spec`. Apply Repeated blockers to the earliest candidate, then to the next while the result is `dropped`. A `suspended` result stops before any revision or `Next step` change. When `agent` is `analyze` and `behavior_changed` is `no`, name those questions. When every candidate is `dropped`, follow Repeated blockers and stop. When the result is `route`, set `Next step` to that route. When `agent` is `analyze` and `behavior_changed` is `yes`, increment the analysis revision. A routed `spec` blocker leaves the specification revision unchanged.
+`blocked`: do not treat an unanswered pass as progress. When no blocker has route `analyze` or `spec`, leave `Next step` unchanged, name the blockers, close with the Slice Completion Report, and stop. Otherwise those blockers are the candidates, and `analyze` is earlier than `spec`. Apply Repeated blockers to the earliest candidate, then to the next while the result is `dropped`. A `suspended` result stops before any revision or `Next step` change. When `agent` is `analyze` and `behavior_changed` is `no`, name those questions. When every candidate is `dropped`, follow Repeated blockers and stop. When the result is `route`, set `Next step` to that route. When `agent` is `analyze` and `behavior_changed` is `yes`, increment the analysis revision. A routed `spec` blocker leaves the specification revision unchanged.
 
 `completed`:
 
 - After `analyze`, if `behavior_changed` is `yes`, increment the analysis revision and set the next step to `spec`, including when requirements or stories already exist. If `behavior_changed` is `no`, do not bump the revision. Set the next step to `spec`.
-- After `spec`, set the specification revision equal to the analysis revision. Apply the Impact status change. Then set the next step to `story` when `requirements_changed` is `yes`, any story that is not `superseded` and cites a requirement in this slice is `needs-reassessment` or cites a requirement that is not `confirmed`, or any confirmed requirement is still unstoried. Pass the affected story ids on that story pass. When no requirement remains to story, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file and name the next slice.
-- After `story`, leave the revisions unchanged. A story still `needs-reassessment` makes the handoff `failed`. Stop. Do not delete the file. When a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. When every confirmed requirement is storied or recorded as not storied, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file and name the next slice.
+- After `spec`, set the specification revision equal to the analysis revision. Apply the Impact status change. Then set the next step to `story` when `requirements_changed` is `yes`, any story that is not `superseded` and cites a requirement in this slice is `needs-reassessment` or cites a requirement that is not `confirmed`, or any confirmed requirement is still unstoried. Pass the affected story ids on that story pass. When no requirement remains to story, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file, name the next slice, and close with the Slice Completion Report.
+- After `story`, leave the revisions unchanged. A story still `needs-reassessment` makes the handoff `failed`. Stop. Do not delete the file. When a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. When every confirmed requirement is storied or recorded as not storied, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file, name the next slice, and close with the Slice Completion Report.
 
-After those bullets, when the chosen result is to delete the file and `Pending findings` is not `none`, keep the file. When the first pending bullet matches `Holding finding`, stop and report that finding. Otherwise set `Next step` to the route of the first pending bullet. The next turn delegates that specialist.
+After those bullets, when the chosen result is to delete the file and `Pending findings` is not `none`, keep the file. When the first pending bullet matches `Holding finding`, stop and close with the Slice Completion Report for that finding. Otherwise set `Next step` to the route of the first pending bullet. The next turn delegates that specialist. Close with the Slice Completion Report.

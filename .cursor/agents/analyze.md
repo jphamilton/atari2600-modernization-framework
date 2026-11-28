@@ -39,6 +39,8 @@ Work one slice per run:
 
 Do not attempt the whole game in one pass.
 
+When the slice is timing, read `.cursor/docs/border-deadline.md` before counting a border. Assemble with the DASM command in that document and sum paths with `.cursor/tools/sum-cycles.py`. Do not write an assembler, and do not search the machine for another DASM.
+
 ## Where knowledge goes
 
 - Game-specific behavior, data, and state go in `analysis/`.
@@ -52,9 +54,11 @@ Do not attempt the whole game in one pass.
 
 ## Handoff
 
-End with one fenced YAML block. Prose does not override it. Do not name the next agent.
+End with one fenced YAML block. Prose does not override it. Do not name the next agent. The parent keeps its usual summary and appends the Slice Completion Report from `.cursor/skills/implement/SKILL.md`; do not write that report to disk and do not name the next step.
 
 Set `behavior_changed` to `yes` only when this turn wrote `analysis/` or `.cursor/docs/`. Set `status` to `completed` with empty `blockers` when the requested analysis is done, including when spec still has to record a gap from what this turn wrote. When that write can invalidate a requirement, add a finding routed to `spec`. Set `blocked` when this turn wrote nothing and the same questions are still open, or another gap stops the turn. Do not set `behavior_changed: yes` for a turn that wrote nothing. Set `needs-user` when `source/` is missing, and put the question in `question`. Set `failed` when execution fails, and put the reason in `failure`.
+
+Record workflow friction in `friction`, as defined in `.cursor/skills/implement/SKILL.md`. Do not put it in `findings` or `blockers`. Leave `friction` empty when this turn has none.
 
 ```yaml
 agent: analyze
@@ -70,6 +74,7 @@ superseded_by:
 question:
 failure:
 findings: []
+friction: []
 ```
 
 Set `story` when implement delegated a story. On `blocked` because the same questions are still open, each question is a blocker whose route is `analyze`, with the question id in `id`. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

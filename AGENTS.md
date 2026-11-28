@@ -43,7 +43,7 @@ This section is the authority for specialist boundaries, documentation ownership
 | Review | Independent evaluation and defect reporting | nothing |
 | Verify | Requirement traceability report | `verification/report.md` |
 
-The discovery, implement, and verify parents orchestrate. They delegate, route, keep workflow state, and decide completion. They write `discovery-state.md` or `stories/implementation-state.md`, and the story statuses their skills already assign. They do not write specialist artifacts.
+The discovery, implement, and verify parents orchestrate. They delegate, route, keep workflow state, and decide completion. They write `discovery-state.md` or `stories/implementation-state.md`, and the story statuses their skills already assign. They may append `.cursor/tooling-notes.md`. Specialists do not write it. Friction is not an out-of-scope finding. They do not write specialist artifacts.
 
 ### Indexes and documentation routing
 

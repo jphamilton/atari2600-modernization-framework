@@ -14,6 +14,18 @@ Knowledge acquired during analysis should benefit both the current game and futu
 
 All technical discoveries must be classified into one of two categories.
 
+### Atari 2600 Hardware Reference
+
+The canonical external hardware reference is located at `.cursor/docs/ATARI_2600_SPECIFICATIONS.md`.
+
+- Consult relevant sections when analyzing Atari 2600 assembly code or hardware behavior.
+- Use targeted searches rather than loading the entire document into context.
+- Reference applicable specification sections in generated analysis documents.
+- Distinguish documented hardware behavior from inferred or experimentally observed behavior.
+- Do not modify this reference document.
+- Record newly discovered hardware-specific knowledge in separate living documentation.
+- Flag discrepancies and uncertainties rather than silently resolving them.
+
 ### Platform-Specific Knowledge
 
 Knowledge applicable to Atari 2600 development in general, independent of the game being analyzed.
@@ -134,6 +146,7 @@ Document how hardware-dependent behavior can be represented independently of the
 - Identify timing dependencies between gameplay and rendering.
 - Document timing-sensitive hardware behavior.
 - Identify any assumptions about television standards or frame rates.
+- Count a border deadline by `.cursor/docs/border-deadline.md`. Sum the listing with `.cursor/tools/sum-cycles.py`. Do not write an assembler.
 
 ## Continuous Platform Knowledge Capture
 

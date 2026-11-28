@@ -38,9 +38,11 @@ Do not edit tests, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, story statu
 
 ## Handoff
 
-End with one fenced YAML block. Prose does not override it. Do not name the next agent.
+End with one fenced YAML block. Prose does not override it. Do not name the next agent. The parent keeps its usual summary and appends the Slice Completion Report from `.cursor/skills/implement/SKILL.md`; do not write that report to disk and do not name the next step.
 
 Set `status` to `completed` when this story's implementation is finished. Set `blocked` when a gap belongs to analysis, spec, or story, including when `files_changed` lists files. Set `needs-user` when the story does not name a project and no game library exists, and put the question in `question`. Set `failed` when execution or tooling fails, and put the reason in `failure`.
+
+Record workflow friction in `friction`, as defined in `.cursor/skills/implement/SKILL.md`. Do not put it in `findings` or `blockers`. Leave `friction` empty when this turn has none.
 
 ```yaml
 agent: code
@@ -60,6 +62,7 @@ superseded_by:
 question:
 failure:
 findings: []
+friction: []
 ```
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. A 6502 or hardware gap uses `analyze`. Leave the unused facts empty. `blocked` still lists every file this turn changed.

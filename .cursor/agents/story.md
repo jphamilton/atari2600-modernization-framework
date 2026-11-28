@@ -35,9 +35,11 @@ Use confirmed requirements as the evidence. Do not read `source/` or `analysis/`
 
 ## Handoff
 
-End with one fenced YAML block. Prose does not override it. Do not name the next agent.
+End with one fenced YAML block. Prose does not override it. Do not name the next agent. The parent keeps its usual summary and appends the Slice Completion Report from `.cursor/skills/implement/SKILL.md`; do not write that report to disk and do not name the next step.
 
 Set `acceptance_changed` to `yes` when story ids were added or superseded or acceptance criteria changed. Set `superseded_by` to the active story's replacement when that story was superseded. Leave `superseded_by` empty when the active story was not superseded. The parent re-reads the indexes for every other replacement. Set `status` to `completed` when this pass does not need `analyze` or `spec` and no named story remains `needs-reassessment`. Set `blocked` when `/analyze` or `/spec` must run first. Use route `analyze` for an analysis gap, and route `spec` only when analyze need not run. Name deferred and not-storied requirement ids in the lines before the block. They are not blockers unless analyze or spec must run. Set `needs-user` when a human decision is required, and put the question in `question`. Set `failed` when execution fails, and put the reason in `failure`.
+
+Record workflow friction in `friction`, as defined in `.cursor/skills/implement/SKILL.md`. Do not put it in `findings` or `blockers`. Leave `friction` empty when this turn has none.
 
 ```yaml
 agent: story
@@ -53,6 +55,7 @@ superseded_by:
 question:
 failure:
 findings: []
+friction: []
 ```
 
 Leave `story` empty during discovery. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

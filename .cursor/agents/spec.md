@@ -33,9 +33,11 @@ Use analysis as the evidence. Do not read `source/` to fill a gap. If this slice
 
 ## Handoff
 
-End with one fenced YAML block. Prose does not override it. Do not name the next agent.
+End with one fenced YAML block. Prose does not override it. Do not name the next agent. The parent keeps its usual summary and appends the Slice Completion Report from `.cursor/skills/implement/SKILL.md`; do not write that report to disk and do not name the next step.
 
 Set `requirements_changed` to `yes` when requirement ids were added or superseded. Set `status` to `completed` when no question for this slice remains open. Set `blocked` when a question remains open or this slice has no analysis yet. Each open question is a blocker whose route is `analyze`, with the question id in `id`. Set `needs-user` when a human decision is required, and put the question in `question`. Set `failed` when execution fails, and put the reason in `failure`.
+
+Record workflow friction in `friction`, as defined in `.cursor/skills/implement/SKILL.md`. Do not put it in `findings` or `blockers`. Leave `friction` empty when this turn has none.
 
 ```yaml
 agent: spec
@@ -55,6 +57,7 @@ superseded_by:
 question:
 failure:
 findings: []
+friction: []
 ```
 
 Set `story` when implement delegated a story. `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave the unused facts empty.

@@ -52,9 +52,11 @@ When the tests did not run, `parent` is the only blocker. Evidence quotes the re
 
 ## Handoff
 
-Accept only when no finding blocks acceptance. A delegation that includes `Validation failure` stays `blocked`. End with one fenced YAML block. Prose does not override it. Do not name the next agent. Do not propose a code patch for an `analyze` finding.
+Accept only when no finding blocks acceptance. A delegation that includes `Validation failure` stays `blocked`. End with one fenced YAML block. Prose does not override it. Do not name the next agent. Do not propose a code patch for an `analyze` finding. The parent keeps its usual summary and appends the Slice Completion Report from `.cursor/skills/implement/SKILL.md`; do not write that report to disk and do not name the next step.
 
 Set `status` to `completed` and leave `blockers` empty when accepting. Set `blocked` with one blocker per finding otherwise. A finding that analysis misunderstood the 6502 or the hardware uses route `analyze`.
+
+Record workflow friction in `friction`, as defined in `.cursor/skills/implement/SKILL.md`. Do not put it in `findings` or `blockers`. Leave `friction` empty when this turn has none.
 
 ```yaml
 agent: review
@@ -74,6 +76,7 @@ superseded_by:
 question:
 failure:
 findings: []
+friction: []
 ```
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. A validation failure may use `parent` when the run is not evidence about behavior. Leave the unused facts empty. `files_changed` stays empty. Set `failed` when the review cannot be completed, and put the reason in `failure`.

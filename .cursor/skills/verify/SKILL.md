@@ -34,7 +34,7 @@ Do not reduce the run to the names of failing tests. Do not classify the results
 
 Delegate `verify` once. Pass the run and the files `VERIFY_INSTRUCTIONS.md` allows that agent to read. The specialist reads the TRX files and does not run `dotnet test`.
 
-After the specialist returns, report the handoff and stop. Do not start another specialist. Do not change story status. Do not route a blocker into analyze, spec, story, code, or test in this turn.
+After the specialist returns, apply the Friction procedure in `.cursor/skills/implement/SKILL.md`. Do not route friction. Close with the Slice Completion Report in that skill and stop. Do not start another specialist. Do not change story status. Do not route a blocker into analyze, spec, story, code, or test in this turn.
 
 ## Handoff envelope
 
@@ -57,8 +57,9 @@ superseded_by:
 question:
 failure:
 findings: []
+friction: []
 ```
 
 `findings` lists discoveries that do not prevent the report from being written. The verify specialist copies them into the report. A missing `findings` key means there are none.
 
-`completed` means the report was written and no defect was found. Coverage below 100 percent stays `completed`. `blocked` means the report was written and each blocker is a defect. Report the Requirements, Verified, and Coverage lines from `verification/report.md`, then the blocker summaries, then each Findings entry with its route. Do not mark stories done, do not record the findings in `discovery-state.md` or `stories/implementation-state.md`, and do not continue into implement or discovery. A later run picks up a finding from the report when the user points that run at it.
+`completed` means the report was written and no defect was found. Coverage below 100 percent stays `completed`. `blocked` means the report was written and each blocker is a defect. The usual summary reports the Requirements, Verified, and Coverage lines from `verification/report.md`, then the blocker summaries, then each Findings entry with its route. Then append the Slice Completion Report. Do not mark stories done, do not record the findings in `discovery-state.md` or `stories/implementation-state.md`, and do not continue into implement or discovery. A later run picks up a finding from the report when the user points that run at it.

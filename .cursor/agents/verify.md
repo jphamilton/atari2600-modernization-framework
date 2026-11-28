@@ -34,9 +34,11 @@ Follow `VERIFY_INSTRUCTIONS.md`.
 
 ## Handoff
 
-Write the report before the handoff. End with one fenced YAML block. Prose does not override it. Do not name the next agent. Do not propose a code patch.
+Write the report before the handoff. End with one fenced YAML block. Prose does not override it. Do not name the next agent. Do not propose a code patch. The parent keeps its usual summary and appends the Slice Completion Report from `.cursor/skills/implement/SKILL.md`; do not write that report to disk and do not name the next step.
 
 Set `status` to `completed` and leave `blockers` empty when the report is written and no defect was found. Coverage below 100 percent stays `completed`. Set `blocked` with one blocker per defect when the report is written and a defect was found. Set `failed` when the report cannot be written, and put the reason in `failure`.
+
+Record workflow friction in `friction`, as defined in `.cursor/skills/implement/SKILL.md`. Do not put it in `findings` or `blockers`. Leave `friction` empty when this turn has none.
 
 ```yaml
 agent: verify
@@ -53,6 +55,7 @@ superseded_by:
 question:
 failure:
 findings: []
+friction: []
 ```
 
 `route` is `analyze`, `spec`, `story`, `code`, or `test`. Leave `story` and `slice` empty. Leave the unused facts empty. `files_changed` names `verification/report.md` when the report was written.
