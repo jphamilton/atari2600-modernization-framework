@@ -2,7 +2,7 @@
 
 This repository ports an Atari 2600 game by reproducing observable behavior in C#. It also keeps a knowledge base that can move to the next 2600 port unchanged.
 
-The work is split across specialized Cursor agents. A parent agent sequences them. Each specialist writes only its own artifacts. You advance the port by asking for the next discovery slice, the next implementation story, or a verification pass. One specialist runs per turn, then the parent stops and reports.
+The work is split across specialized Cursor agents. A parent agent sequences them. Each specialist writes only its own artifacts. You advance the port by asking for the next discovery slice, the next implementation story, a playtest defect, or a verification pass. One specialist runs per turn, then the parent stops and reports.
 
 `README.md` is the executive summary. This file is the operating manual. The binding rules live in [`AGENTS.md`](AGENTS.md).
 
@@ -104,7 +104,7 @@ flowchart TB
 | Role | Kind | Invocation | Writes |
 | --- | --- | --- | --- |
 | Discovery | Parent | `/discovery` | `discovery-state.md`, and story statuses `needs-reassessment` or `needs-revalidation` |
-| Implement | Parent | `/implement` | `stories/implementation-state.md`, and story statuses its skill already assigns |
+| Implement | Parent | `/implement`, `/defect` | `stories/implementation-state.md`, and story statuses its skill already assigns |
 | Verify | Parent | `/verify` | nothing; it runs `dotnet test` and delegates |
 | Analyze | Specialist | `/analyze`, or a parent | `analysis/`, `.cursor/docs/` |
 | Spec | Specialist | `/spec`, or a parent | `spec/requirements/`, `spec/INDEX.md`, `spec/questions-for-analysis.md` |
@@ -157,6 +157,7 @@ That stop is the point. A discovery slice is analyze, then spec, then story, and
 | Force a named slice on a cold start | `/discovery` for the gameplay slice |
 | Continue the active story | `/implement` |
 | Start a named ready story when none is active | `/implement` STY-014 |
+| Report a playtest bug | `/defect` and what you saw, and what you expected |
 | Audit requirement coverage | `/verify` |
 | Analyze outside the sequencer | `/analyze` |
 | Specify one slice outside the sequencer | `/spec` for the RAM slice |
@@ -267,6 +268,14 @@ flowchart TD
 ```
 
 Each box is a separate delegation. The specialist that notices the defect reports it and leaves every other artifact unchanged.
+
+### Playtest defects
+
+`/defect` is how you report a bug after playing. Say what you saw and what you expected. A story id or a requirement id is optional.
+
+The parent writes that report into `stories/implementation-state.md` and asks review to classify it. Review does not accept a story on that pass. It returns one route: `analyze` when no confirmed requirement covers what you saw, or the observation may contradict the assembly; `spec` when the analysis is already right and the requirement is wrong; `code` when a confirmed requirement is right and the implementation misses it; `test` when the implementation already matches and the regression is missing. A vague report, or a change the original game does not do, comes back as a question. Approved modern behavior belongs in `spec/modern-requirements.md`, which you edit.
+
+A `done` story becomes `in-progress` only after review names it and sends the route to `code` or `test`. An analysis or specification correction still goes through story before code. `/implement` continues the recorded route.
 
 ## Verify
 

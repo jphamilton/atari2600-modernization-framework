@@ -1,11 +1,11 @@
 ---
 name: implement
-description: Sequence Atari 2600 port implementation one story at a time by delegating to the code, test, and review subagents, or back to analyze, spec, or story. Use when the user asks to implement, continue the next story, or run /implement.
+description: Sequence Atari 2600 port implementation one story at a time by delegating to the code, test, and review subagents, or back to analyze, spec, or story. Use when the user asks to implement, continue the next story, run /implement, or report a playtest defect with /defect.
 ---
 
 # Implement
 
-Orchestrate one story. Do not write the C# port, tests, a review, analysis, platform documents, requirements, or story content in this chat. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation.
+Orchestrate one story, or one playtest defect. Do not write the C# port, tests, a review, analysis, platform documents, requirements, or story content in this chat. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation. The parent records a playtest report and does not decide its cause.
 
 Delegate one specialist, record the next step, and stop.
 
@@ -21,7 +21,11 @@ Read:
 4. `stories/implementation-state.md` when it exists
 5. The active story body in `stories/<slice>.md`, and any other story body the scan marks
 
-When any story is `needs-reassessment`, delegate `story` this turn. Pass every story id with that status and the requirement ids that are not `confirmed`. Do not choose another story. Do not validate or finish.
+When the user invokes `/defect`, or `Next step` is `classify`, follow Defect intake. That subsection delegates or stops. Do not apply the selection below.
+
+When `Defect` is not empty and `Next step` is `analyze` or `spec`, delegate that specialist. Pass the defect text. Do not apply the selection below. Do not delegate `story` first.
+
+When any story is `needs-reassessment`, delegate `story` this turn. Pass every story id with that status and the requirement ids that are not `confirmed`. When `Defect` is not empty, pass that text. Do not choose another story. Do not validate or finish.
 
 Otherwise, if the state file names an active story that is `in-progress`, every requirement it cites is `confirmed`, and its dependencies are satisfied, continue that story at its recorded next step. Do not interrupt it for `needs-revalidation`.
 
@@ -55,9 +59,12 @@ When starting a story, set its status to `in-progress` in the story body and in 
 - Dropped blockers: none
 - Holding blocker: none
 - Return to:
+- Defect:
+- Defect story:
+- Defect requirement:
 ```
 
-The parent owns this file and those status fields, including the change to `needs-reassessment` or `needs-revalidation`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting. A missing `Validation failure` is empty.
+The parent owns this file and those status fields, including the change to `needs-reassessment` or `needs-revalidation`. Specialists do not edit them. `Resume` is a comma-separated stack. The first name is the head. Empty means nothing is waiting. A missing `Validation failure` is empty. A missing `Defect`, `Defect story`, or `Defect requirement` line means empty. `Defect` is one line, the observed behavior and the expected behavior, with line breaks replaced by spaces. `Defect story` and `Defect requirement` are ids the user named, or empty. A classify file may leave `Story` empty until review names one.
 
 ## Impact
 
@@ -71,6 +78,8 @@ Discovery applies only these status changes. It does not write `stories/implemen
 
 When this skill's scan marks a story `needs-reassessment`, or any story is `needs-reassessment`:
 
+- When `Next step` is `classify`, leave it. Classification names the route. Skip the rest of this list.
+- When `Defect` is not empty and `Next step` is `analyze` or `spec`, leave `Next step`. Skip the rest of this list.
 - Clear `Resume`.
 - Set `Next step` to `story`.
 - Keep the state file when a story is active. The active id remains until the story pass supersedes it.
@@ -83,9 +92,9 @@ A scan that only marks `needs-revalidation` does not set `Next step` to `story`.
 
 Delegate once. After the specialist returns, set `Next step` from the rules below, close with the Slice Completion Report, and stop. Do not start the next specialist.
 
-Pass the story id, the requirement ids it names, the finding text when a review routed here, the files that specialist may read, and any out-of-scope findings defined below whose route is that specialist. When `Validation failure` is set, pass it with the `review` delegation and do not classify it. When delegating `story` for `needs-reassessment`, pass every story id with that status. When delegating `review` for `needs-revalidation`, pass each changed predecessor id and its replacement id, as the selection rule describes.
+Pass the story id, the requirement ids it names, the finding text when a review routed here, the files that specialist may read, and any out-of-scope findings defined below whose route is that specialist. When `Validation failure` is set, pass it with the acceptance `review` delegation and do not classify it. When delegating `review` for classify, pass `Classify`, the `Defect` line, `Defect story`, and `Defect requirement`. Do not pass `Validation failure`. When delegating `story` for `needs-reassessment`, pass every story id with that status. When delegating `review` for `needs-revalidation`, pass each changed predecessor id and its replacement id, as the selection rule describes.
 
-When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate. When `Next step` is `suspended`, stop and close with the Slice Completion Report. Do not delegate.
+When `Next step` is `classify`, the one delegation this turn is the `review` that Defect intake names. When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate. When `Next step` is `suspended`, stop and close with the Slice Completion Report. Do not delegate.
 
 ## Handoff envelope
 
@@ -157,7 +166,7 @@ The lines above show the shape. Write this turn's facts.
 - **Title.** The slice, or `STY-###` plus the story title during implement. Include every requirement id the turn cited, changed, or routed. Omit ids the turn did not touch.
 - **Completed.** Terse one-liners of what this turn completed. When the turn wrote nothing, one line saying nothing was written.
 - **Commit.** One or two sentences, focused on why. `Nothing to commit.` when the turn wrote no files.
-- **Next step.** The command to type, plus the slice or story id. Examples: `/spec` for architecture; `/story` for architecture; `/implement` on `STY-001`; `/discovery` for the next unfinished slice; `/verify` only when the user asked to audit. Verify does not dispatch a follow-up. A blocked verify names `verification/report.md` and says a later run picks up a finding when the user points that run at it. A finished story names the next eligible story. A hold, a repeated blocker, `needs-user`, or `failed` names the question to answer, not a specialist command.
+- **Next step.** The command to type, plus the slice or story id. Examples: `/spec` for architecture; `/story` for architecture; `/implement` on `STY-001`; `/discovery` for the next unfinished slice; `/verify` only when the user asked to audit. Verify does not dispatch a follow-up. A blocked verify names `verification/report.md` and says a later run picks up a finding when the user points that run at it. A finished story names the next eligible story. A filed defect names `/implement` and the route review returned. A hold, a repeated blocker, `needs-user`, or `failed` names the question to answer, not a specialist command.
 - **Friction.** When this turn's friction list is non-empty, add this section after **Next step**. One bullet per item: kind, summary, and suggestion. Omit the section when the list is empty.
 
 Findings stay in the prose. The next-step line names them again only when they change that step. Friction does not change the next step.
@@ -230,7 +239,7 @@ When `Holding blocker` is not `none`, stop before selecting a story, delegating,
 - Dispatch only when the user explicitly says to dispatch that blocker. Remove it from `Holding blocker`, `Routed blockers`, and `Dropped blockers`. A validate identity uses its route as `Next step` and applies the validate status change. Any other implement blocker applies the route effects in Routing, using the current `Next step` as the blocked agent when that name is `code`, `test`, or `review`. Discovery sets `Next step` to the route and does not apply those implement effects. Route `parent` sets `Next step` to `validate`. Then continue this turn from Before delegating. The one-specialist stop applies to a specialist who just returned, so this user turn still delegates, validates, or finishes.
 - Drop only when the user explicitly says to drop that blocker. Clear `Holding blocker`, remove the matching routed bullet, append the identity to `Dropped blockers`, set `Next step` to `suspended`, and stop. The story or slice stays unfinished.
 
-When `Next step` is `suspended`, stop and close with the Slice Completion Report, including `Dropped blockers`. Dispatch a dropped blocker with the same dispatch rule. Naming a step is an explicit user instruction: implement accepts `analyze`, `spec`, `story`, `code`, `test`, `review`, `validate`, or `finish`; discovery accepts `analyze`, `spec`, or `story`. Naming the held route dispatches it. Naming another step clears `Holding blocker`, leaves `Dropped blockers` in place, sets `Next step` to that name, and continues this turn.
+When `Next step` is `suspended`, stop and close with the Slice Completion Report, including `Dropped blockers`. Dispatch a dropped blocker with the same dispatch rule. Naming a step is an explicit user instruction: implement accepts `analyze`, `spec`, `story`, `code`, `test`, `review`, `classify`, `validate`, or `finish`; discovery accepts `analyze`, `spec`, or `story`. Naming the held route dispatches it. Naming another step clears `Holding blocker`, leaves `Dropped blockers` in place, sets `Next step` to that name, and continues this turn.
 
 Apply the following to one candidate after the material-change clear:
 
@@ -249,9 +258,45 @@ Validate builds a candidate before it changes `Next step` from a failure:
 
 The evidence is the text that step would store in `Validation failure`. A `route` result then applies the validate assignments below. A pass clears `Validation failure` and both lists, then sets the next step to `finish`.
 
+## Defect
+
+`/defect` records a playtest report and asks review to classify it. Classify is not acceptance. The parent does not choose `analyze`, `spec`, `code`, or `test`.
+
+### Intake
+
+Follow this subsection from Before delegating. Do not apply Classify handoff here.
+
+When the user invokes `/defect` and `Next step` is already `classify`, replace `Defect`, `Defect story`, and `Defect requirement` from this report. Leave `Story` and every story status unchanged.
+
+Otherwise, when the user invokes `/defect`:
+
+- When `Holding finding` is not `none`, `Holding blocker` is not `none`, `Next step` is `suspended`, any story is `needs-reassessment`, any story is `in-progress`, or the active story is `needs-revalidation` and `Next step` is `validate` or `finish`: stop. Name that obligation. Do not write a defect. Do not delegate.
+- Otherwise write `stories/implementation-state.md` from the template in Before delegating. Leave `Story` empty. Set `Next step` to `classify`. Write the three defect lines. Leave every story status unchanged.
+
+When `Next step` is `classify` and `Defect` is empty, stop and ask for the observed behavior and the expected behavior. Do not delegate.
+
+When this subsection did not stop, delegate `review` once. Pass `Classify`, the `Defect` line, `Defect story`, and `Defect requirement`. Do not pass `Validation failure`. Do not ask review to accept a story.
+
+### Classify handoff
+
+Follow this subsection from Routing, after Friction and Out-of-scope findings. The acceptance path that sends `review` to `validate` does not apply.
+
+A `completed` handoff is `failed`. Classify never accepts. On `needs-user` or `failed`, leave `Next step` as `classify` and stop with `question` or `failure`.
+
+A `blocked` handoff with a count of blockers other than one is `failed`. Stop. Leave `Next step` as `classify`. A route of `story` or `parent` is `failed`. Stop.
+
+Apply Repeated blockers to that one candidate. Then:
+
+- `analyze` or `spec`: set `Next step` to that route. Leave every story status unchanged. When the route is `analyze`, set `Routed through analyze` to `yes` and copy the summary into `Analyze note`. Pass the defect text, and the blocker `id` when it is set, with the later delegation.
+- `code` or `test`: the blocker `id` is the story id. When `id` is missing, or that story is missing or `superseded`, stop. The handoff is `failed`. Leave story statuses unchanged. When a requirement that story cites is not `confirmed`, leave its status unchanged, set `Next step` to `story`, and stop. Otherwise point `Story` at that id. When the story is `done` or `needs-revalidation`, set it to `in-progress` in the story body and in `stories/INDEX.md`. When it is `ready` and its dependencies are satisfied, set it to `in-progress` the same way. When it is `ready` and a dependency is not satisfied, stop. The handoff is `failed`. Leave it `ready`. When it is `in-progress`, keep it. Set `Next step` to the route. Leave the rest of the state file in place. Do not push `Resume`.
+
+Then stop. The next turn uses that route. An `analyze` or `spec` correction still follows Routing through `story` before `code`. The Impact scan still marks dependents `needs-revalidation`.
+
 ## Routing
 
 Apply the envelope before the happy path. Clear `Routed blockers` and `Dropped blockers` when the handoff is a material artifact change. A `completed` handoff with blockers is `blocked`.
+
+When `Next step` is `classify`, apply Classify handoff and stop. Do not apply the bullets below.
 
 When the agent is `spec` and `status` is `completed` or `blocked`, run the Impact scan before the bullets below. When any story is `needs-reassessment`, clear `Resume`, set `Next step` to `story`, and stop. Do not apply this handoff's blocker route.
 
