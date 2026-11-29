@@ -6,6 +6,10 @@
 # dotenv files
 .env
 
+# Local DASM binaries, headers, and listings. The folder stays via tools/dasm/.gitkeep.
+tools/dasm/*
+!tools/dasm/.gitkeep
+
 # User-specific files
 *.rsuser
 *.suo
