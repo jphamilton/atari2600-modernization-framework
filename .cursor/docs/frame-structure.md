@@ -75,6 +75,8 @@ The border timers are a deadline, not part of the rules. If the work overruns `I
 - Strobing `HMOVE` outside horizontal blank and picking up the extra motion offsets in the hardware reference.
 - Assuming the upper-border work always fits. Overrun is a timing bug, not a different rule.
 - Treating a line that left `ENABL` alone as a new show or hide. The last store still stands, unless `VDELBL` is postponing it until `GRP1`.
+- Counting a scanline-index loop as `limit - index` from an earlier compare. Every `INY` between that compare and the loop, including an increment used only to position or to spend a line, has already moved the index. Count the loop from the index value at its first instruction. An increment that leaves the object register alone still moves the index, and the object keeps the value of its previous store.
+- Treating the stores inside a draw test as the only writes to an enable register. A later constant store, such as `LDA #0` / `STA ENABL` after the sprite, replaces the ball enable and does not read the game's countdown. The ball follows that store on the same rule as any other write. List every store before deciding how long a tested value stays on screen.
 
 ## Verification
 

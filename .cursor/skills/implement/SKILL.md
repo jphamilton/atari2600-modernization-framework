@@ -1,13 +1,13 @@
 ---
 name: implement
-description: Sequence Atari 2600 port implementation one story at a time by delegating to the code, test, and review subagents, or back to analyze, spec, or story. Use when the user asks to implement, continue the next story, run /implement, or report a playtest defect with /defect.
+description: Sequence Atari 2600 port implementation by delegating to the code, test, and review subagents, or back to analyze, spec, or story. One /implement continues a clean happy path for up to three stories. Use when the user asks to implement, continue the next story, run /implement, or report a playtest defect with /defect.
 ---
 
 # Implement
 
-Orchestrate one story, or one playtest defect. Do not write the C# port, tests, a review, analysis, platform documents, requirements, or story content in this chat. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation. The parent records a playtest report and does not decide its cause.
+Orchestrate the happy path for up to three stories, or one playtest defect. Do not write the C# port, tests, a review, analysis, platform documents, requirements, or story content in this chat. Project-wide knowledge and defect obligations are in `AGENTS.md` under Responsibilities. Fulfill them by delegation. The parent records a playtest report and does not decide its cause.
 
-Delegate one specialist, record the next step, and stop.
+Delegate one specialist at a time. Record the next step after each handoff. Continue a clean happy path in this invocation, as Happy path defines. Return to the user when that section says to stop.
 
 ## Before delegating
 
@@ -88,13 +88,26 @@ When this skill's scan marks a story `needs-reassessment`, or any story is `need
 
 A scan that only marks `needs-revalidation` does not set `Next step` to `story`. The story agent clears `needs-reassessment` by superseding the story. It does not clear `needs-revalidation`. `requirements_changed: yes` still routes `spec` to `story`. The scan is the authority when a requirement is no longer `confirmed` and no new id was allocated. A `needs-revalidation` story keeps its id and its acceptance criteria until review accepts it and finish restores `done`.
 
-## One specialist per turn
+## Happy path
 
-Delegate once. After the specialist returns, set `Next step` from the rules below, close with the Slice Completion Report, and stop. Do not start the next specialist.
+Delegate one specialist at a time. Do not merge the code, test, and review agents. After each specialist returns, and after `validate` or `finish`, write `stories/implementation-state.md` before the next delegation. Then apply the rules below. A crashed run resumes at the recorded step. The story cap is not stored in the state file.
 
 Pass the story id, the requirement ids it names, the finding text when a review routed here, the files that specialist may read, and any out-of-scope findings defined below whose route is that specialist. When `Validation failure` is set, pass it with the acceptance `review` delegation and do not classify it. When delegating `review` for classify, pass `Classify`, the `Defect` line, `Defect story`, and `Defect requirement`. Do not pass `Validation failure`. When delegating `story` for `needs-reassessment`, pass every story id with that status. When delegating `review` for `needs-revalidation`, pass each changed predecessor id and its replacement id, as the selection rule describes.
 
-When `Next step` is `classify`, the one delegation this turn is the `review` that Defect intake names. When `Next step` is `validate` or `finish`, do that step in this chat. Do not also delegate. When `Next step` is `suspended`, stop and close with the Slice Completion Report. Do not delegate.
+When `Next step` is `classify`, the one delegation this invocation is the `review` that Defect intake names, then stop. When `Next step` is `validate` or `finish`, do that step in this chat. Do not delegate a specialist for that step. When `Next step` is `suspended`, stop and close with the Slice Completion Report. Do not delegate.
+
+A run enters at most three stories. The story already active at the start counts as one, including a story continued at `review`, `validate`, or `finish`. A story also counts as entered when this run starts it or delegates `review` for a `needs-revalidation` story. Before each delegation, follow Before delegating, including the Impact scan.
+
+Continue in this invocation only when all of these are true:
+
+- The handoff was `completed` with no blockers, or `validate` passed, or `finish` marked the story done.
+- This handoff appended no finding. A finding does not change the route. Record the happy-path next step, then stop. The next `/implement` picks up there.
+- The chosen next step is `code`, `test`, `review`, `validate`, or `finish`.
+- That step does not enter a fourth story. `validate` and `finish` for a story already entered still run at the cap.
+
+Review accepts before the next story starts. After Finish marks a story done, select the next story with the existing rules. An eligible `needs-revalidation` review comes before a new `ready` story. Start that story only while this run has entered fewer than three and the gates above are clear.
+
+This section overrides a stop whose only effect is to return to the user between those happy-path steps. It does not override a hold, a finding, a blocker, a failed review, `classify`, `suspended`, `needs-user`, or `failed`. Any other chosen next step returns to the user, including `analyze`, `spec`, `story`, and `classify`. Defect intake, a held finding, a held blocker, and `suspended` stop the run. Do not append the Slice Completion Report until the run returns to the user.
 
 ## Handoff envelope
 
@@ -144,7 +157,7 @@ The parent chooses the next step from `status` and the blocker routes. The speci
 
 Write the usual summary of what was done, then append this report in the same chat message. Do not replace that summary. Do not paste the specialist YAML. Do not write the report to a file, a state field, or a commit. The parent does not run git. The specialist does not name the next step.
 
-Append it at every close: after a specialist returns, after `validate` or `finish`, and when a stop says to report, including a hold, a repeated blocker, `needs-user`, and `failed`. A direct `/analyze`, `/spec`, or `/story` turn applies the post-handoff rules in `.cursor/skills/discovery/SKILL.md` before the report. A direct `/code`, `/test`, or `/review` turn applies the post-handoff rules in this skill before the report. A direct `/verify` turn applies `.cursor/skills/verify/SKILL.md`. The state file and the next step then match.
+During an implement run, append this report once, when the run returns to the user. Do not append it after an intermediate happy-path specialist, `validate`, or `finish`. A stop that returns still appends it, including a hold, a repeated blocker, `needs-user`, and `failed`. List each story the run entered, what that story completed, and why the run stopped: the three-story cap, a gate, or no eligible story. A direct `/analyze`, `/spec`, or `/story` turn applies the post-handoff rules in `.cursor/skills/discovery/SKILL.md` before the report. A direct `/code`, `/test`, or `/review` turn applies the post-handoff rules in this skill before the report. A direct `/verify` turn applies `.cursor/skills/verify/SKILL.md`. The state file and the next step then match.
 
 ```markdown
 ## Slice Completion Report
@@ -350,11 +363,11 @@ Record pass or failure. Leave an `in-progress` story `in-progress`. Leave a `nee
 - A test failure sets the next step to `review`.
 - All three passing clears `Validation failure`, `Routed blockers`, and `Dropped blockers`, and sets the next step to `finish`.
 
-Stop after recording the next step. Close with the Slice Completion Report.
+Stop after recording the next step. When Happy path continues, do not append the report and do not return to the user. Otherwise close with the Slice Completion Report.
 
 ## Finish
 
-Every stop in this section closes with the Slice Completion Report. Run this step only when `Next step` is `finish`. Run the Impact scan first. When it sets `Next step` to `story`, stop. Do not mark the story `done`. When the scan sets this story to `needs-revalidation`, stop. Do not mark it `done`.
+Every stop in this section closes with the Slice Completion Report, unless Happy path continues to another story. Run this step only when `Next step` is `finish`. Run the Impact scan first. When it sets `Next step` to `story`, stop. Do not mark the story `done`. When the scan sets this story to `needs-revalidation`, stop. Do not mark it `done`.
 
 When `Pending findings` is not `none`, set `Return to` to `finish`. When the first pending bullet matches `Holding finding`, stop and close with the Slice Completion Report for that finding. Do not mark the story done. Otherwise set `Next step` to the route of the first pending bullet and stop. Do not mark the story done. Do not write the finding. The next turn delegates that specialist.
 
@@ -366,7 +379,7 @@ Then:
 
 - Set the story to `done` in the story body and in `stories/INDEX.md`.
 - Delete `stories/implementation-state.md`.
-- Report the story id and title, files changed, command results, requirement ids covered, outstanding issues, and the next story to review or start. Name the lowest eligible `needs-revalidation` story when one exists. Otherwise name the next `ready` story whose dependencies are now satisfied. Then append the Slice Completion Report.
+- Report the story id and title, files changed, command results, requirement ids covered, outstanding issues, and the next story to review or start. Name the lowest eligible `needs-revalidation` story when one exists. Otherwise name the next `ready` story whose dependencies are now satisfied. When Happy path continues to that story, do not append the report yet. Otherwise append the Slice Completion Report.
 
 ## Projects
 

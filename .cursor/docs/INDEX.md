@@ -11,4 +11,4 @@ Reusable facts for any 2600 port. Game-specific behavior belongs in `analysis/`.
 | [console-input.md](console-input.md) | Active-low joystick bits, the `INPT4`/`INPT5` latch in `VBLANK`, and console switches versus the CPU reset vector. |
 | [sprite-horizontal-position.md](sprite-horizontal-position.md) | Coarse placement with a divide-by-15 wait and a fine `HMOVE` remainder. |
 | [playfield-digits.md](playfield-digits.md) | Score-mode playfield digits, and why each glyph row is stored as two mirrored nibbles. |
-| [player-reflection.md](player-reflection.md) | `REFP0` and `REFP1` bit 3, and why a second stored graphic or a comment that says mirror is not player reflection. |
+| [player-reflection.md](player-reflection.md) | `REFP0` and `REFP1` bit 3, why a second stored graphic or a comment that says mirror is not player reflection, and why a bit-column sentence has to match every listed byte. |

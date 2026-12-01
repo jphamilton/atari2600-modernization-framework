@@ -34,6 +34,8 @@ Shared platform behavior goes in `src/Atari2600` only when this story extracts a
 
 Keep nullable reference types as `.cursor/rules/target-stack.mdc` states.
 
+Store pictures, masks, and tables as the original bytes in a collection expression. Use hex when the value is a ROM byte, and binary when the bit picture is the behavior. Leave them as bytes; do not decode them into objects, flags, or strings.
+
 Do not edit tests, `spec/`, `analysis/`, `.cursor/docs/`, `source/`, story status, or `stories/implementation-state.md`.
 
 ## Handoff
