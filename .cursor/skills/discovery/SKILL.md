@@ -59,7 +59,7 @@ The parent owns this file. Specialists do not edit it. Delete it when the slice 
 
 ## One specialist per turn
 
-Delegate once. After the specialist returns, set `Next step` from the rules below, close with the Slice Completion Report in `.cursor/skills/implement/SKILL.md`, and stop. Do not start the next specialist.
+Delegate once. After the specialist returns, set `Next step` from the rules below, close with the Slice Completion Report in `.cursor/skills/implement/SKILL.md`, and stop. Do not start the next specialist. When the user prompt contains the exact token `RALPH_DRIVER`, apply Ralph driver after that report, including a stop that happens before a specialist runs.
 
 Pass the slice name, the files the specialist is allowed to read, and any pending findings whose route is that specialist. Do not start implement or verify.
 
@@ -82,3 +82,32 @@ When the agent is `spec` and `status` is `blocked`, apply the Impact status chan
 - After `story`, leave the revisions unchanged. A story still `needs-reassessment` makes the handoff `failed`. Stop. Do not delete the file. When a confirmed requirement is still unstoried and not listed under `Not storied`, keep the next step at `story`. When every confirmed requirement is storied or recorded as not storied, no open question blocks the slice, and no story that is not `superseded` cites a requirement in this slice that is not `confirmed`, delete the file, name the next slice, and close with the Slice Completion Report.
 
 After those bullets, when the chosen result is to delete the file and `Pending findings` is not `none`, keep the file. When the first pending bullet matches `Holding finding`, stop and close with the Slice Completion Report for that finding. Otherwise set `Next step` to the route of the first pending bullet. The next turn delegates that specialist. Close with the Slice Completion Report.
+
+## Ralph driver
+
+Apply this only when the user prompt contains the exact token `RALPH_DRIVER`. A chat `/discovery` does not. Write `.cursor/ralph-result.md` after the Slice Completion Report, then end the turn. Overwrite the file. Do not write the report into it. Do not write it on any other turn. Specialists do not write it. Do not start another specialist.
+
+`RALPH_CONTINUE_PAST_FRICTION` is a second token. Counted friction is this turn's envelope `friction` list. When the token is absent, every item counts. When the token is present, an item counts only if this turn appended it to `.cursor/tooling-notes.md`. An item the Friction procedure skipped, because that summary was already in the file, does not count.
+
+```markdown
+# Ralph result
+
+- Status: continue
+- Reason: continue
+```
+
+`Status` is `continue` or `stop`. `Reason` is `continue`, `question`, `friction`, `failed`, or `complete`. Use `continue` for both fields only when every line below is true:
+
+- The handoff is not `failed` and not `needs-user`. A missing envelope is `failed`. A stop before a specialist runs has no handoff; that is not `failed`.
+- The handoff is not `blocked`, or that `blocked` handoff routed to `analyze` or `spec`.
+- `Holding finding` is `none` and `Holding blocker` is `none`.
+- `Next step` is not `suspended`.
+- Counted friction is empty.
+- Discovery still has work. The state file exists and `Next step` is `analyze`, `spec`, or `story`, or this turn finished the slice and Before delegating still has an unfinished slice.
+
+Otherwise `Status` is `stop` and `Reason` is the first match:
+
+- `failed` when the handoff is `failed`.
+- `question` when the handoff is `needs-user`, a finding or blocker is held, `Next step` is `suspended`, or a `blocked` handoff did not route to `analyze` or `spec`.
+- `friction` when counted friction is not empty.
+- `complete` when no unfinished slice remains.

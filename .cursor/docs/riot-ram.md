@@ -4,7 +4,7 @@
 
 The 6507's only general-purpose RAM is the 128 bytes of RIOT RAM at `$0080`–`$00FF`. Game variables live there. The call stack lives there too, because the stack page is the mirror at `$0180`–`$01FF`. A behavioral port keeps a variable record and a call stack as separate storage. It does not reserve a 128-byte mirror.
 
-How a cold start zeros this RAM by pushing through the mirror is `riot-ram-stack-clear.md`.
+Two different loops zero this RAM. Pushing through the stack mirror is `riot-ram-stack-clear.md`. An indexed store down the zero page is below.
 
 ## Hardware behavior
 
@@ -24,6 +24,27 @@ After a matching `RTS` or `PLA`, S is back where it started. The bytes the stack
 
 `SEI` masks IRQ. It does not mask NMI. The 6507 has no NMI pin, so the NMI vector is unused on this console. A `BRK` would still push three bytes and take the IRQ vector. A program that never executes `BRK` and never enables IRQ does not take that path.
 
+## Indexed page clear
+
+A second cold-start idiom stores one byte down the zero page:
+
+```text
+A = 0
+X = start
+repeat:
+  store A at (base + X)   ; base is a zero-page address, often VSYNC ($00)
+  X = X + 1
+until X has wrapped to 0
+```
+
+The store is absolute,X, not a zero-page indexed mode. Absolute,X does not wrap inside page zero. Zero-page indexed `nn+X` does wrap; that rule is the hardware reference, and it is not this loop. With the base at `$00` and X running from the start value through `$FF`, every sum is still in `$0000`–`$00FF`. A base of `$80` and an X of `$80` would write `$0100`, a TIA mirror, not RAM. This loop does not do that: X stops when it wraps to 0, and the base plus that X stays in page zero.
+
+When `base` is `$00` and `start` is 0, the loop writes `$0000`–`$00FF`. `$0000`–`$007F` are TIA registers. `$0080`–`$00FF` are the 128 RAM bytes. The stack pointer is not modified. RIOT I/O at `$0280` is not written.
+
+When `start` is above `$80`, the bytes below `start` stay as they were, and the TIA registers are not in the written range. A round restart can reuse this loop to clear a suffix and keep a prefix. The prefix is whatever the previous round left there, not a fresh zero.
+
+The TIA stores are a side effect of walking the page. They are not video setup. Startup that cares about a register stores it again afterward. The audio registers sit in `$0015`–`$001A`. A full-page clear writes zero there. Volume 0 is off in the hardware reference under Audio. A program that does not store those registers again leaves both channels at that zero.
+
 ## Timing operands
 
 A zero-page read or read-modify-write is sometimes only a cycle burn aimed at whatever variable occupies that address.
@@ -37,11 +58,13 @@ A zero-page read or read-modify-write is sometimes only a cycle burn aimed at wh
 
 The byte and the carry match their values from before the pair. A port must not count the pair as an update of the variable at that address. An interrupt between the two rotates would leave the byte shifted. With IRQ masked and no NMI, the pair is atomic in practice.
 
+`LDA` of a zero-page address is three cycles. When the next instruction replaces the accumulator, the load does not update the variable. It is a read of whatever byte occupies that address. A port must not count it as a use of that variable.
+
 ## Porting considerations
 
-Keep one record for the bytes the program names. Zero it at cold start in one step (`riot-ram-stack-clear.md`). Do not allocate the unnamed gap unless the program reads it.
+Keep one record for the bytes the program names. Zero it at cold start in one step. Do not allocate the unnamed gap unless the program reads it.
 
-Preserve a byte the round-restart path does not store. A restart that writes only some of the record leaves the rest at whatever the previous round stored.
+A restart that begins the indexed clear above `$80` must leave that prefix unchanged. Preserve a byte the round-restart path does not store. A restart that writes only some of the record leaves the rest at whatever the previous round stored.
 
 Indirect graphics and collision pointers are ordinary addresses in the port. The 6502 needed them in this RAM because `(zp),Y` cannot point at a pointer in a register.
 
@@ -49,15 +72,18 @@ Indirect graphics and collision pointers are ordinary addresses in the port. The
 
 - Treating `$0100`–`$017F` as RAM. It is a TIA mirror.
 - Letting the stack grow into a named variable. The picture then shows stack bytes as game state.
-- Treating a timing `CMP`, `ROL`, or `ROR` at a variable's address as a use of that variable.
+- Treating a timing `CMP`, `LDA`, `ROL`, or `ROR` at a variable's address as a use of that variable.
+- Assuming a pointer's high byte changes because the low byte was stored. The high byte stays at the last value written to it.
+- Treating the TIA stores in an indexed page clear as the program's picture setup.
+- Zeroing the whole record on a restart whose loop starts above `$80`.
 - Placing a `(zp),Y` pointer outside page zero. The mode cannot see it.
 - Assuming a push decrements S before the write. The write uses the old pointer, so the first push from S = `$FF` lands on `$00FF`.
 
 ## Verification
 
-After a balanced call, S is the value the program left there, and every named address outside the pushed range still holds the last store the program made. A `ROL`/`ROR` pair on a scratch cell leaves that cell and carry unchanged. A `CMP $80` followed by `SEC` leaves the cell unchanged and carry set.
+After a balanced call, S is the value the program left there, and every named address outside the pushed range still holds the last store the program made. A `ROL`/`ROR` pair on a scratch cell leaves that cell and carry unchanged. A `CMP $80` followed by `SEC` leaves the cell unchanged and carry set. An `LDA` of a zero-page cell followed by another `LDA` leaves the cell unchanged. An indexed clear from `$00` leaves `$0080`–`$00FF` zero and does not change S. The same loop started at `$85` leaves `$0080`–`$0084` untouched. A store to a pointer's low byte leaves its high byte unchanged.
 
 ## References
 
 - `.cursor/docs/ATARI_2600_SPECIFICATIONS.md` — PIA RAM, PIA RAM mirrors, stack pointer, zero-page and indirect addressing
-- `riot-ram-stack-clear.md` — zeroing the mirror by pushing, and the TIA writes that loop also performs
+- `riot-ram-stack-clear.md` — the other wipe: zeroing the mirror by pushing, and the TIA writes that loop also performs

@@ -147,7 +147,7 @@ sequenceDiagram
     Parent-->>You: Handoff report, then stop
 ```
 
-That stop is the point. A discovery slice is analyze, then spec, then story, and each of those is its own turn. An implementation story is code, then test, then review, then validate, then finish, and each of those is its own turn.
+That stop is the point. A discovery slice is analyze, then spec, then story, and each of those is its own turn. An implementation story is code, then test, then review, then validate, then finish, and each of those is its own turn. Until done, later in this file, is a terminal script that repeats those turns until the phase is finished or the agent has to ask you something.
 
 ### Prompts that match the skills
 
@@ -174,6 +174,29 @@ Prefer the parents. `/analyze`, `/spec`, and `/story` exist for a slice you want
 `spec/modern-requirements.md` is the list of approved changes to original behavior. Agents do not invent those. If the port should differ from the cartridge, write it there first.
 
 When a route is suspended, the parent asks whether to dispatch that finding or blocker again or drop it. The slice or story stays unfinished until you answer. "Dispatch that blocker" and "drop that finding" are the explicit answers. Naming a legal next step is also an explicit instruction.
+
+## Until done
+
+`/discovery` and `/implement` in chat still do one step and stop. The until-done script is the manager that starts the next step for you. Run it from a terminal at the repository root.
+
+```text
+./scripts/ralph.ps1 discovery
+./scripts/ralph.ps1 implement
+./scripts/ralph.ps1 discovery -MaxSteps 50
+./scripts/ralph.ps1 implement -ContinuePastFriction
+```
+
+Each step is a new agent with an empty context. The previous conversation is discarded. The state files are the memory, so the next agent resumes where the last one stopped. Discovery hires one specialist per agent. Implement finishes at most one story per agent, then the script hires a new agent for the next story.
+
+The script stops when:
+
+- The agent asks you something. That includes a held finding, a held blocker, and a suspended route. Answer in a normal Cursor chat, for example "dispatch that blocker", then run the script again.
+- The step reports friction. The note is in the script output and in `.cursor/tooling-notes.md`. Friction does not change the next step, so the next run would stop on the same note. `-ContinuePastFriction` ignores friction already in that file for the first step only. New friction still stops.
+- The step fails, the agent run errors, or the state file does not change. Fix the failure or run the script again. It resumes from the state file.
+- Discovery has no unfinished slice, or implement has no eligible story.
+- The run reaches 30 steps. That cap is a seatbelt. Pass `-MaxSteps` to raise it. Ctrl+C stops the script. The last finished step is already on disk.
+
+The script needs Node.js 22 or newer and `CURSOR_API_KEY`, a Cursor user API key from the dashboard Integrations page. The first run installs the small runner under `scripts/ralph/`. Pass `-Model` when you want a model other than `auto`.
 
 ## Discovery
 

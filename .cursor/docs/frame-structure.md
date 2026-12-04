@@ -44,9 +44,15 @@ A frame built this way has four regions.
 3. Picture. Blank is off. The CPU writes graphics registers scanline by scanline. There is usually no time here for the simulation.
 4. Lower border. Blank is on again. A second timer bounds cleanup. Collision latches are often read here, or at the start of the next upper border, because they accumulated during the picture.
 
-`HMOVE` belongs immediately after a `WSYNC` so the motion strobe falls in horizontal blank. Motion registers must not change for at least 24 CPU cycles after `HMOVE`. An `HMOVE` in horizontal blank also blacks the leftmost eight pixels of the next scanline. Details are in the hardware reference under `HMOVE`.
+`HMOVE` belongs immediately after a `WSYNC` so the motion strobe falls in horizontal blank. Motion registers must not change for at least 24 CPU cycles after `HMOVE`. An `HMOVE` in horizontal blank also blacks the leftmost eight pixels of the next scanline. Details are in the hardware reference under `HMOVE`. Those eight pixels are covered by the border color (black), not by the playfield or background the program stored for that line. A line whose registers hold a wall or a colored gap still shows black in that span.
 
 `CXCLR` zeroes every collision latch. Latches then stick at "hit" if the corresponding pair overlaps on any later color clock, until the next clear. They do not record which scanline overlapped, or what glyph a player object was showing at the time. A picture that reuses one player object for several roles still produces one latch. Classification has to use game state. The latch bits themselves are in the hardware reference under video collision.
+
+## Samples of a sticky latch
+
+A kernel that reuses one object for several slices often stores the latch registers at each slice boundary. The store at the start of slice N is the overlaps since `CXCLR`, through the end of slice N−1. It does not yet include slice N, which has not been drawn. The overlaps that happen while slice N is on screen are in the next store: the start of slice N+1, or a final store after the last slice.
+
+A later pass that wants slice N therefore reads one index past the index the kernel used when it began that slice. Compaction of those bytes has to move the same next index, or the surviving slices pick up a neighbor's sample. The latches still do not say which slice overlapped. Any hit in an earlier slice stays set in every later sample of that picture. A consumer that acts on the first nonzero sample will not also act on a later slice of the same picture.
 
 ## When the border timer releases the picture
 
@@ -68,15 +74,19 @@ The border timers are a deadline, not part of the rules. If the work overruns `I
 
 `VBLANK` bit 1 is not a game pause. It is the border. Input bits in the same register must be set on purpose. See `console-input.md`.
 
+When an in-blank `HMOVE` sits on the line before a visible line, keep the eight-pixel left blank on that next visible line if any edge of the picture depends on it. Do not describe that line as showing a playfield pattern for its whole width unless the pattern already matches black in clocks 0–7.
+
 ## Known pitfalls
 
 - Treating the console reset switch as the CPU reset vector. The vector is a cold entry. The switch is an ordinary bit sampled whenever the program samples it.
 - Clearing collision latches before the picture has finished, or reading them before the picture they are meant to describe.
 - Strobing `HMOVE` outside horizontal blank and picking up the extra motion offsets in the hardware reference.
+- Claiming a visible line shows a playfield or background pattern for the whole line when an `HMOVE` on the previous line blacks the leftmost eight pixels of that line. The registers can hold the pattern; the blank still covers clocks 0–7. Prevention: for every visible line, list whether the prior line strobed `HMOVE` in horizontal blank before stating what the player sees at the left edge.
 - Assuming the upper-border work always fits. Overrun is a timing bug, not a different rule.
 - Treating a line that left `ENABL` alone as a new show or hide. The last store still stands, unless `VDELBL` is postponing it until `GRP1`.
 - Counting a scanline-index loop as `limit - index` from an earlier compare. Every `INY` between that compare and the loop, including an increment used only to position or to spend a line, has already moved the index. Count the loop from the index value at its first instruction. An increment that leaves the object register alone still moves the index, and the object keeps the value of its previous store.
 - Treating the stores inside a draw test as the only writes to an enable register. A later constant store, such as `LDA #0` / `STA ENABL` after the sprite, replaces the ball enable and does not read the game's countdown. The ball follows that store on the same rule as any other write. List every store before deciding how long a tested value stays on screen.
+- Reading the sample stored at the start of a multiplexed slice as that slice's own overlaps. That store ends at the previous slice. This slice is in the next sample.
 
 ## Verification
 

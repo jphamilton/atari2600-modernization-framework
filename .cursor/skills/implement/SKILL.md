@@ -96,16 +96,16 @@ Pass the story id, the requirement ids it names, the finding text when a review 
 
 When `Next step` is `classify`, the one delegation this invocation is the `review` that Defect intake names, then stop. When `Next step` is `validate` or `finish`, do that step in this chat. Do not delegate a specialist for that step. When `Next step` is `suspended`, stop and close with the Slice Completion Report. Do not delegate.
 
-A run enters at most three stories. The story already active at the start counts as one, including a story continued at `review`, `validate`, or `finish`. A story also counts as entered when this run starts it or delegates `review` for a `needs-revalidation` story. Before each delegation, follow Before delegating, including the Impact scan.
+A run enters at most three stories. When the user prompt contains the exact token `RALPH_DRIVER`, the cap is one story. The story already active at the start counts as one, including a story continued at `review`, `validate`, or `finish`. A story also counts as entered when this run starts it or delegates `review` for a `needs-revalidation` story. Before each delegation, follow Before delegating, including the Impact scan.
 
 Continue in this invocation only when all of these are true:
 
 - The handoff was `completed` with no blockers, or `validate` passed, or `finish` marked the story done.
 - This handoff appended no finding. A finding does not change the route. Record the happy-path next step, then stop. The next `/implement` picks up there.
 - The chosen next step is `code`, `test`, `review`, `validate`, or `finish`.
-- That step does not enter a fourth story. `validate` and `finish` for a story already entered still run at the cap.
+- That step does not enter a story past the cap. `validate` and `finish` for a story already entered still run at the cap.
 
-Review accepts before the next story starts. After Finish marks a story done, select the next story with the existing rules. An eligible `needs-revalidation` review comes before a new `ready` story. Start that story only while this run has entered fewer than three and the gates above are clear.
+Review accepts before the next story starts. After Finish marks a story done, select the next story with the existing rules. An eligible `needs-revalidation` review comes before a new `ready` story. Start that story only while this run has entered fewer stories than the cap and the gates above are clear.
 
 This section overrides a stop whose only effect is to return to the user between those happy-path steps. It does not override a hold, a finding, a blocker, a failed review, `classify`, `suspended`, `needs-user`, or `failed`. Any other chosen next step returns to the user, including `analyze`, `spec`, `story`, and `classify`. Defect intake, a held finding, a held blocker, and `suspended` stop the run. Do not append the Slice Completion Report until the run returns to the user.
 
@@ -157,7 +157,7 @@ The parent chooses the next step from `status` and the blocker routes. The speci
 
 Write the usual summary of what was done, then append this report in the same chat message. Do not replace that summary. Do not paste the specialist YAML. Do not write the report to a file, a state field, or a commit. The parent does not run git. The specialist does not name the next step.
 
-During an implement run, append this report once, when the run returns to the user. Do not append it after an intermediate happy-path specialist, `validate`, or `finish`. A stop that returns still appends it, including a hold, a repeated blocker, `needs-user`, and `failed`. List each story the run entered, what that story completed, and why the run stopped: the three-story cap, a gate, or no eligible story. A direct `/analyze`, `/spec`, or `/story` turn applies the post-handoff rules in `.cursor/skills/discovery/SKILL.md` before the report. A direct `/code`, `/test`, or `/review` turn applies the post-handoff rules in this skill before the report. A direct `/verify` turn applies `.cursor/skills/verify/SKILL.md`. The state file and the next step then match.
+During an implement run, append this report once, when the run returns to the user. Do not append it after an intermediate happy-path specialist, `validate`, or `finish`. A stop that returns still appends it, including a hold, a repeated blocker, `needs-user`, and `failed`. List each story the run entered, what that story completed, and why the run stopped: the story cap, a gate, or no eligible story. When the user prompt contains the exact token `RALPH_DRIVER`, apply Ralph driver after that report. A direct `/analyze`, `/spec`, or `/story` turn applies the post-handoff rules in `.cursor/skills/discovery/SKILL.md` before the report. A direct `/code`, `/test`, or `/review` turn applies the post-handoff rules in this skill before the report. A direct `/verify` turn applies `.cursor/skills/verify/SKILL.md`. The state file and the next step then match.
 
 ```markdown
 ## Slice Completion Report
@@ -390,3 +390,32 @@ Game behavior lives in `src/<game>/`. Story acceptance tests and this game's reg
 `src/Atari2600` and `tests/Atari2600.Tests` follow the same portability rule as `.cursor/docs/`: they can be copied to another port unchanged. They hold shared observable platform rules that game code calls. `Atari2600` does not reference the game library. Create both projects only on the story that extracts that platform behavior, and only when a platform document already describes it. A regression of this game stays in the game test project.
 
 Follow `.cursor/rules/target-stack.mdc` for the target framework, nullable reference types, the test template, and the game framework. Add projects to the solution at the repository root, named for the game library.
+
+## Ralph driver
+
+Apply this only when the user prompt contains the exact token `RALPH_DRIVER`. A chat `/implement` does not. The story cap in Happy path is one story for this prompt. Write `.cursor/ralph-result.md` after the Slice Completion Report, then end the turn. Overwrite the file. Do not write the report into it. Do not write it on any other turn. Specialists do not write it. Do not start another story.
+
+`RALPH_CONTINUE_PAST_FRICTION` is a second token. Counted friction is this turn's envelope `friction` list. When the token is absent, every item counts. When the token is present, an item counts only if this turn appended it to `.cursor/tooling-notes.md`. An item the Friction procedure skipped, because that summary was already in the file, does not count.
+
+```markdown
+# Ralph result
+
+- Status: continue
+- Reason: continue
+```
+
+`Status` is `continue` or `stop`. `Reason` is `continue`, `question`, `friction`, `failed`, or `complete`. Use `continue` for both fields only when every line below is true:
+
+- The handoff is not `failed` and not `needs-user`. A missing envelope is `failed`. A stop before a specialist runs has no handoff; that is not `failed`.
+- This turn did not ask the user a question. A missing game-library name is a question. An empty defect at `classify` is a question.
+- `Holding finding` is `none` and `Holding blocker` is `none`.
+- `Next step` is not `suspended`.
+- Counted friction is empty.
+- Implement still has work. The state file exists and `Next step` is `code`, `test`, `review`, `validate`, `finish`, `analyze`, `spec`, `story`, or `classify` with a non-empty `Defect`, or this turn marked the story done and Before delegating would select another story.
+
+Otherwise `Status` is `stop` and `Reason` is the first match:
+
+- `failed` when the handoff is `failed`.
+- `question` when the handoff is `needs-user`, this turn asked the user a question, a finding or blocker is held, or `Next step` is `suspended`.
+- `friction` when counted friction is not empty.
+- `complete` when no story qualifies.

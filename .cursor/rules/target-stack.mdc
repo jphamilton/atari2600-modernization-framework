@@ -9,7 +9,7 @@ This file is the only place that names the target framework and the game framewo
 
 - Target framework: `net10.0`
 - Nullable reference types: enabled
-- Test template: xUnit
+- Test template: xUnit (use xUnit.v3 package)
 - Game framework: MonoGame DesktopGL (`MonoGame.Framework.DesktopGL`)
 
 `src/<game>` and `src/Atari2600` are behavioral class libraries. They do not reference MonoGame until a story adds a host. Tests stay headless.

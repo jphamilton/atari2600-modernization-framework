@@ -37,9 +37,32 @@ The loop must not cross a 256-byte page. A page-crossing branch takes an extra C
 
 This routine always spends the `WSYNC`, so calling it in the picture costs the current scanline and positions the object on the next one. Calling it in the upper border arms the motion register for the `HMOVE` that starts the picture.
 
+## A split before the loop
+
+Some programs shorten the loop by peeling off three trips when the coordinate is large. The sequence, verified as an instruction pattern, is:
+
+```text
+coarse = 0
+A = A + 1
+if A >= 45:
+  A = A - 45
+  coarse = 3
+carry = 1
+repeat:
+  coarse = coarse + 1
+  A = A - 15
+while the subtract did not borrow
+A = (NOT A) - 6 - 1
+A = A << 4
+```
+
+`45` is three times `15`, so the preload of 3 matches the trips that were skipped. The add of 1 happens before that test. The failing subtract leaves carry clear, so the following subtract-with-borrow of 6 also subtracts the borrow: complement, then minus 7. The four shifts park that byte in the motion nibble.
+
+This is a different remainder from `A xor 7`. A coordinate run through one encoding does not produce the other encoding's nibble. The strobe is still the coarse place, and `HMOVE` still applies the nibble later. A port that keeps the color-clock coordinate does not store either nibble.
+
 ## Porting considerations
 
-Keep the coordinate the game computed. Apply it to the object before the picture that should show it. Do not apply `HMOVE`'s eight-pixel left border unless a visible edge of the picture depends on it. Do not keep the motion nibble as a second coordinate. After the strobe it is an implementation remainder.
+Keep the coordinate the game computed. Apply it to the object before the picture that should show it. Do not apply `HMOVE`'s eight-pixel left border unless a visible edge of the picture depends on it. A picture-start strobe on the line before blank clears often does: the next line is the first visible line, and clocks 0–7 there are black even when playfield or background would have drawn something else (`frame-structure.md`). Do not keep the motion nibble as a second coordinate. After the strobe it is an implementation remainder.
 
 If two objects are positioned a fixed delta apart, that delta is in color clocks at this layer. Confirm it in the game's own constants before converting to a port pixel.
 
@@ -50,6 +73,7 @@ If two objects are positioned a fixed delta apart, that delta is in color clocks
 - Letting the divide loop cross a page.
 - Forgetting that a mid-picture call consumes a scanline and so changes how many lines remain in the kernel.
 - Treating a `CMP $80` in front of `SEC` as a test of the variable at the first RAM byte. The compare is a three-cycle pad. `SEC` replaces the flags, the byte is unchanged, and the strobe is nine color clocks later than the same loop without the pad. The remainder encoding is unchanged. See `riot-ram.md`.
+- Reusing a coarse count in a different wait and expecting the divide routine's column. The column is the cycle of the wait that actually strobes, plus the later `HMOVE`. One extra CPU cycle in that wait moves the object three color clocks. A count that has been shortened, or a negative count that waits by incrementing, is a different strobe from the divide loop that produced the count.
 
 ## Verification
 
@@ -57,7 +81,7 @@ For a coordinate that is a multiple of 15, the motion nibble should be the fine 
 
 ## Open questions
 
-The hardware reference describes `RESPx` and `HMOVE` but does not specify this remainder encoding. The encoding above is the common programming pattern associated with those registers. A program with a different shift sequence has a different remainder and needs its own check.
+The hardware reference describes `RESPx` and `HMOVE` but does not specify either remainder encoding. The `xor 7` sequence and the split-at-45 sequence are programming patterns associated with those registers. A program with another shift sequence has another remainder and needs its own check.
 
 ## References
 

@@ -69,6 +69,8 @@ Place the sample at the program's point in the order (before movement, after mov
 
 Do not map the console reset switch onto process restart unless the program's reset path is the CPU entry. Often it is a branch in the frame that reinitializes a round and leaves other RAM alone.
 
+A read of the color bit that only substitutes a palette does not select rules. Another build of the same program may never read that bit. Difficulty bits that are never read do not select rules either.
+
 Active-low inputs inverted by a host API must be inverted back before comparing with these tests. A port that thinks "1 means pressed" will move on the idle joystick.
 
 ## Known pitfalls
@@ -77,7 +79,7 @@ Active-low inputs inverted by a host API must be inverted back before comparing 
 - Forgetting that disabling the latch forces "not pressed", and so losing a held button for a frame, or keeping a one-frame press forever because bit 6 was left set.
 - Treating a button that is already low when bit 6 is set as not pressed. The latch clears at that write. Sampling the pin only when `INPT4` is read misses a low that ended before the read, including a low that was already present at the enable write.
 - Combining `VBLANK` updates and accidentally toggling bit 6 or bit 7.
-- Treating an unread difficulty or color switch as if it selected a ruleset.
+- Treating an unread difficulty or color switch as if it selected a ruleset. A color-bit read that only picks gray values is still not a ruleset.
 
 ## Verification
 

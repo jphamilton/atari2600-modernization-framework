@@ -72,5 +72,5 @@ The hardware reference does not define the power-on contents of RAM or of `INTIM
 ## References
 
 - `.cursor/docs/ATARI_2600_SPECIFICATIONS.md` — Memory and I/O Map, PIA RAM mirrors, cartridge vectors
-- `riot-ram.md` — the same 128 bytes as the variable store and the call stack
+- `riot-ram.md` — the same 128 bytes as the variable store and the call stack, and the indexed page clear that zeros them without pushing
 - `console-input.md` — console reset switch versus the CPU reset vector
